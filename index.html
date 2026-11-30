@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prépa 2027 · Cols, Ardéchoise, Swimrun</title>
+<style>
+  :root{
+    --bg:#0a0e13;
+    --bg2:#0f151d;
+    --card:rgba(255,255,255,.035);
+    --card-solid:#141b24;
+    --line:rgba(255,255,255,.09);
+    --text:#eef4fa;
+    --muted:#8b9aab;
+    --accent:#4ade80;
+    --accent-soft:rgba(74,222,128,.14);
+    --blue:#5aa9ff;
+    --amber:#f5b73d;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;color:var(--text);line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(74,222,128,.10), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, rgba(90,169,255,.10), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* ---------- entête ---------- */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+  .head h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .head .date{font-size:12px;color:var(--muted);margin-top:3px;text-transform:capitalize}
+  .chip{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);border:1px solid rgba(74,222,128,.25);
+    border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+  /* ---------- onglets ---------- */
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding:4px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;
+    border-radius:999px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.18s}
+  .tabs button.on{background:var(--text);color:#0a0e13}
+
+  /* ---------- cartes ---------- */
+  section{display:none}
+  section.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin-bottom:14px;
+    box-shadow:0 12px 30px -22px rgba(0,0,0,.9);
+  }
+  .card.hero{background:linear-gradient(150deg, rgba(74,222,128,.13), rgba(90,169,255,.07) 55%, rgba(255,255,255,.02));
+    border-color:rgba(74,222,128,.22)}
+  .card h3{margin:0 0 4px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .meta{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--accent);font-weight:700}
+  .big{font-size:21px;font-weight:750;letter-spacing:-.3px;margin:8px 0 6px;line-height:1.25}
+  .desc{font-size:14px;color:#cfdae6;margin:8px 0 0}
+  .kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .kv span{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;
+    padding:7px 12px;font-size:12px;color:var(--muted)}
+  .kv b{color:var(--text);font-weight:650}
+
+  /* ---------- anneau de progression ---------- */
+  .ringrow{display:flex;align-items:center;gap:16px;margin-top:6px}
+  .ring{flex:0 0 auto;position:relative;width:84px;height:84px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .val b{font-size:17px;font-weight:750;line-height:1}
+  .ring .val small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .ringtxt{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- check & motifs ---------- */
+  .check{display:flex;align-items:center;gap:11px;margin-top:16px;font-size:14.5px;font-weight:600;
+    padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);cursor:pointer}
+  .check input{width:21px;height:21px;accent-color:#4ade80}
+  .motifs{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .motifs button{font:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.15s}
+  .motifs button.on{background:rgba(245,183,61,.15);border-color:rgba(245,183,61,.45);color:#f8cd7a}
+
+  textarea,input[type=text],input[type=number],input[type=date]{
+    width:100%;font:inherit;font-size:14px;background:rgba(0,0,0,.32);color:var(--text);
+    border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}
+  textarea{min-height:70px;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:rgba(74,222,128,.45)}
+
+  /* ---------- semaine ---------- */
+  .day{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:flex-start}
+  .day:last-child{border-bottom:none;padding-bottom:0}
+  .day .n{font-size:11.5px;color:var(--muted);min-width:62px;text-transform:capitalize;padding-top:2px}
+  .day .t{font-size:13.5px;flex:1;font-weight:600}
+  .day .t small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;font-weight:400;line-height:1.45}
+  .day.done .t{opacity:.4;text-decoration:line-through}
+  .day.today{background:rgba(74,222,128,.07);border-radius:12px;padding-left:10px;padding-right:10px;margin:0 -10px}
+  .day.today .n{color:var(--accent);font-weight:700}
+  .day input[type=checkbox]{width:20px;height:20px;accent-color:#4ade80;margin-top:1px}
+
+  .tag{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;border-radius:6px;padding:3px 6px;margin-left:7px;vertical-align:middle}
+  .tag.col{background:rgba(90,169,255,.16);color:#9ccbff}
+  .tag.race{background:rgba(245,183,61,.18);color:#f8cd7a}
+
+  /* ---------- listes / boutons ---------- */
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  button.act{font:inherit;font-size:13.5px;font-weight:650;border-radius:13px;padding:12px 16px;
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;transition:.15s}
+  button.act:active{transform:scale(.985)}
+  button.act.primary{background:var(--accent);color:#05230f;border-color:transparent}
+  ul{margin:10px 0 0;padding-left:19px;font-size:13.5px;color:#cfdae6}
+  li{margin-bottom:7px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+  .wrow{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .wrow:last-child{border-bottom:none}
+  .delta.up{color:#f87171}
+  .delta.down{color:var(--accent)}
+  canvas{width:100%;height:auto;margin-top:12px;background:rgba(0,0,0,.3);border-radius:14px;border:1px solid var(--line)}
+
+  /* ---------- repas ---------- */
+  .meal{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .meal:first-of-type{border-top:none;padding-top:0;margin-top:6px}
+  .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .mh b{font-size:13.5px;font-weight:700}
+  .mh span{font-size:11.5px;color:var(--accent);font-weight:750;white-space:nowrap}
+  .meal ul{list-style:none;padding:0;margin:8px 0 0}
+  .meal li{font-size:12.5px;color:#cfdae6;padding:3px 0;margin:0;display:flex;justify-content:space-between;gap:10px}
+  .meal li .k{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .why{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+  /* ---------- épreuves ---------- */
+  .ev{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .ev:last-child{border-bottom:none}
+  .ev b{font-size:13.5px}
+  .ev small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .ev input{width:138px;margin:0;font-size:12.5px;padding:8px}
+
+  .notice{background:rgba(245,183,61,.08);border:1px solid rgba(245,183,61,.28);color:#f0d59c;
+    font-size:12.5px;border-radius:16px;padding:14px;margin-bottom:14px;line-height:1.55}
+  @media (max-width:430px){
+    .head h1{font-size:17px}
+    .big{font-size:19px}
+    .card{padding:16px;border-radius:18px}
+  }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>Prépa 2027</h1>
+    <div class="date" id="today-date">—</div>
+  </div>
+  <div class="chip" id="phase-chip">—</div>
+</div>
+
+<div class="tabs">
+  <button data-t="today" class="on">Aujourd'hui</button>
+  <button data-t="week">Semaine</button>
+  <button data-t="weights">Poids</button>
+  <button data-t="food">Nutrition</button>
+  <button data-t="events">Épreuves</button>
+</div>
+
+<section id="today" class="on"></section>
+<section id="week"></section>
+<section id="weights">
+  <div class="card">
+    <h3>Pesée du dimanche</h3>
+    <input type="number" id="w-input" step="0.1" min="60" max="200" placeholder="Poids en kg, ex. 112,4">
+    <div class="row"><button class="act primary" id="w-save">Enregistrer la pesée</button></div>
+    <div id="w-stats" class="hint"></div>
+    <canvas id="chart" width="700" height="260"></canvas>
+    <div id="w-list" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Sauvegarde</h3>
+    <div class="row">
+      <button class="act" id="exp">Exporter mes données</button>
+      <button class="act" id="imp">Importer un fichier</button>
+      <input type="file" id="file" accept="application/json" style="display:none">
+    </div>
+    <p class="hint">Sur iPhone, Safari peut oublier les données des fichiers locaux. Exportez de temps en temps, puis réimportez sur l'autre appareil.</p>
+  </div>
+</section>
+<section id="food"></section>
+<section id="events"></section>
+
+<script>
+/* ---------- Événements (dates 2027 ; Cols Connectés calés sur 2026, à confirmer) ---------- */
+const DEFAULT_EVENTS = [
+  {id:'pnc', name:'Paris-Nice Challenge', date:'2027-03-13', detail:'Nice · 80 à 157 km selon la distance choisie', tag:'race'},
+  {id:'madone', name:'Col de la Madone', date:'2027-04-04', detail:'Cols Connectés · 12,3 km · 850 m D+', tag:'col'},
+  {id:'turini', name:'Col de Turini', date:'2027-05-15', detail:'Cols Connectés · 24,1 km · 1 250 m D+', tag:'col'},
+  {id:'ardechoise', name:"L'Ardéchoise 230", date:'2027-06-12', detail:'230 km · environ 3 800 à 4 600 m D+', tag:'race'},
+  {id:'valberg', name:'Col de Valberg', date:'2027-06-13', detail:'Cols Connectés · 12 km · 864 m D+', tag:'col'},
+  {id:'cayolle', name:'Col de la Cayolle', date:'2027-07-03', detail:'Cols Connectés · à confirmer', tag:'col'},
+  {id:'greolieres', name:'Col de Gréolières', date:'2027-07-24', detail:'Cols Connectés · à confirmer', tag:'col'},
+  {id:'swimrun', name:"Swimrun Côte d'Azur · format M", date:'2027-10-17', detail:'Beaulieu-sur-Mer · 17 km : 13,7 km de course et 3,4 km de nage · départ 8h45', tag:'race'}
+];
+
+/* ---------- Phases ---------- */
+const PHASES = [
+  {id:'reprise', from:'2026-11-30', to:'2027-01-31', name:'Reprise et foncier'},
+  {id:'force', from:'2027-02-01', to:'2027-03-31', name:'Force et seuil'},
+  {id:'cols1', from:'2027-04-01', to:'2027-05-31', name:'Cols, bloc 1'},
+  {id:'cols2', from:'2027-06-01', to:'2027-07-31', name:'Cols, bloc 2'},
+  {id:'aout', from:'2027-08-01', to:'2027-08-31', name:'Grosses ascensions'},
+  {id:'swim', from:'2027-09-01', to:'2027-10-17', name:'Bloc swimrun'},
+  {id:'fin', from:'2027-10-18', to:'2027-12-31', name:'Récupération'}
+];
+
+/* gabarits : 1=lundi … 0=dimanche. t = titre, d = détail, r = RPE, m = minutes */
+const TPL = {
+  reprise:{
+    1:{t:'Vélo d\'appartement · souplesse', d:'45 min, vélocité 90-100 tr/min, reste en aisance respiratoire', r:4},
+    2:{t:'Vélo d\'appartement · intervalles courts', d:'50 min dont 6 × (1 min fort / 2 min souple)', r:6},
+    3:{t:'Trajet travail à vélo', d:'66 km aller-retour, allure endurance, cadence régulière', r:5},
+    4:{t:'Vélo d\'appartement · endurance', d:'50 min à RPE 5, puis 15 min de marche', r:5},
+    5:{t:'Récupération', d:'40 min très souple + 10 min de gainage', r:3},
+    6:{t:'Vélo extérieur', d:'2 h à 2 h 30, vallonné, sans forcer dans les bosses', r:5},
+    0:{t:'Marche ou natation', d:'60 min de marche rapide, ou 30 min de nage', r:4},
+  },
+  force:{
+    1:{t:'Vélo d\'appartement · force', d:'60 min dont 5 × 5 min en danseuse à 60 tr/min', r:7},
+    2:{t:'Vélo d\'appartement · seuil', d:'60 min dont 3 × 8 min à RPE 7-8, 4 min de récup', r:8},
+    3:{t:'Trajet travail · avec tempo', d:'66 km avec 2 × 10 min à allure soutenue sur le retour', r:6},
+    4:{t:'Vélo d\'appartement · endurance', d:'55 min à RPE 5 + gainage 10 min', r:5},
+    5:{t:'Récupération', d:'40 min souple, jambes légères', r:3},
+    6:{t:'Vélo extérieur · côtes', d:'3 h avec 3 montées de 8 à 12 min à RPE 7', r:7},
+    0:{t:'Natation + marche', d:'40 min de nage technique, puis 30 min de marche', r:4},
+  },
+  cols1:{
+    1:{t:'Vélo d\'appartement · vélocité', d:'60 min, sprints de 20 s toutes les 5 min', r:6},
+    2:{t:'Vélo d\'appartement · PMA', d:'60 min dont 5 × 3 min fort, 3 min souple', r:8},
+    3:{t:'Trajet travail à vélo', d:'66 km, endurance, une bosse en tempo', r:6},
+    4:{t:'Vélo d\'appartement · endurance', d:'60 min à RPE 5', r:5},
+    5:{t:'Récupération', d:'40 min souple + étirements', r:3},
+    6:{t:'Sortie montagne', d:'3 h 30 à 4 h 30, 1 000 à 1 500 m D+, gestion régulière', r:7},
+    0:{t:'Natation ou vélo souple', d:'40 min de nage, ou 1 h 30 de vélo facile', r:4},
+  },
+  cols2:{
+    1:{t:'Vélo d\'appartement · souplesse', d:'60 min, cadence 95-105 tr/min', r:5},
+    2:{t:'Vélo d\'appartement · seuil long', d:'60 min dont 2 × 12 min à RPE 7-8', r:8},
+    3:{t:'Trajet travail à vélo', d:'66 km, endurance', r:6},
+    4:{t:'Récupération active', d:'45 min très souple', r:3},
+    5:{t:'Activation', d:'30 min avec 3 × 1 min à RPE 8', r:6},
+    6:{t:'Sortie longue', d:'4 h à 5 h, 1 500 à 2 500 m D+, ravitaillement testé', r:7},
+    0:{t:'Natation ou marche', d:'40 min de nage, ou 60 min de marche', r:4},
+  },
+  aout:{
+    1:{t:'Vélo d\'appartement · souplesse', d:'60 min, jambes légères', r:4},
+    2:{t:'Vélo d\'appartement · côtes simulées', d:'60 min dont 4 × 6 min en force', r:7},
+    3:{t:'Trajet travail à vélo', d:'66 km, avec la chaleur : partez tôt, buvez', r:6},
+    4:{t:'Vélo d\'appartement · endurance', d:'60 min à RPE 5', r:5},
+    5:{t:'Récupération', d:'30 min souple', r:3},
+    6:{t:'Col ou sortie longue', d:'4 h à 5 h 30, un gros col, gestion de l\'effort', r:7},
+    0:{t:'Natation ou marche', d:'40 min de nage en mer, ou marche 60 min', r:4},
+  },
+  swim:{
+    1:{t:'Course à pied · endurance', d:'40 min souple en terrain varié, puis 15 min de gainage', r:4},
+    2:{t:'Course à pied · fractionné', d:'45 min dont 8 × 2 min à RPE 7, 1 min de récup', r:7},
+    3:{t:'Trajet travail ou vélo souple', d:'66 km si les jambes vont bien, sinon 45 min souple', r:5},
+    4:{t:'Natation · seuil', d:'40 min de nage avec 6 × 3 min soutenues, sorties d\'eau travaillées', r:7},
+    5:{t:'Récupération', d:'30 min souple + mobilité chevilles et épaules', r:3},
+    6:{t:'Brick nage-course', d:'1 h 15 : 3 blocs de 200 à 300 m de nage puis 1,5 km de course, avec la combinaison', r:7},
+    0:{t:'Swimrun format M', d:'1 h 30 à 1 h 45 : alternance nage et course, transitions chronométrées', r:7},
+  },
+  fin:{
+    2:{t:'Activité libre', d:'45 min, ce qui vous fait plaisir', r:3},
+    4:{t:'Activité libre', d:'45 min, marche ou vélo souple', r:3},
+    6:{t:'Marche', d:'60 min, entretien tranquille', r:3},
+    0:{t:'Repos ou natation', d:'30 min de nage facile si l\'envie est là', r:2},
+  },
+};
+const NUTRI = {"lundi":{"total":1994,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, puis yaourt et flocons","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Salade de lentilles aux œufs durs","kcal":758,"items":[{"n":"Lentilles cuites","g":250,"kcal":288},{"n":"Œufs durs","g":100,"kcal":150},{"n":"Tomates","g":150,"kcal":30},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":80,"kcal":200}]},{"nom":"Collation","desc":"","kcal":198,"items":[{"n":"Amandes","g":20,"kcal":120},{"n":"Pomme","g":150,"kcal":78}]},{"nom":"Dîner","desc":"Cabillaud au four, riz et légumes","kcal":606,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Riz complet cuit","g":250,"kcal":288}]}]},"mardi":{"total":2136,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Poulet froid et quinoa","kcal":670,"items":[{"n":"Poulet","g":150,"kcal":248},{"n":"Quinoa cuit","g":250,"kcal":300},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":100,"kcal":20},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Collation","desc":"Avant ou après la séance","kcal":315,"items":[{"n":"Pain complet","g":50,"kcal":125},{"n":"Fromage blanc 0 %","g":150,"kcal":70},{"n":"Miel","g":10,"kcal":30},{"n":"Banane","g":100,"kcal":90}]},{"nom":"Dîner","desc":"Pâtes complètes au thon","kcal":668,"items":[{"n":"Pâtes complètes cuites","g":300,"kcal":390},{"n":"Thon au naturel","g":120,"kcal":138},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90}]}]},"mercredi":{"total":2234,"repas":[{"nom":"Petit-déjeuner","desc":"Bol d’avoine, avant les 66 km","kcal":548,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Déjeuner (emporté)","desc":"Sandwich complet poulet-houmous","kcal":627,"items":[{"n":"Pain complet","g":100,"kcal":250},{"n":"Poulet","g":150,"kcal":248},{"n":"Salade verte","g":60,"kcal":9},{"n":"Tomates","g":100,"kcal":20},{"n":"Houmous","g":40,"kcal":100}]},{"nom":"Collation (sur le vélo)","desc":"À emporter dans la sacoche","kcal":327,"items":[{"n":"Pain de mie complet","g":60,"kcal":150},{"n":"Jambon blanc","g":60,"kcal":69},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Dîner","desc":"Steak haché et patate douce","kcal":732,"items":[{"n":"Steak haché 5 %","g":150,"kcal":195},{"n":"Patate douce","g":300,"kcal":258},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":15,"kcal":45}]}]},"jeudi":{"total":2142,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et pomme","kcal":453,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Pomme","g":150,"kcal":78}]},{"nom":"Déjeuner (emporté)","desc":"Salade de pois chiches à la feta","kcal":757,"items":[{"n":"Pois chiches cuits","g":220,"kcal":352},{"n":"Feta","g":40,"kcal":104},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":120,"kcal":24},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":70,"kcal":175}]},{"nom":"Collation","desc":"","kcal":210,"items":[{"n":"Amandes","g":20,"kcal":120},{"n":"Banane","g":100,"kcal":90}]},{"nom":"Dîner","desc":"Saumon, riz et légumes rôtis","kcal":722,"items":[{"n":"Saumon","g":150,"kcal":300},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":8,"kcal":72}]}]},"vendredi":{"total":2072,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt et avoine","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Taboulé de semoule au poulet","kcal":728,"items":[{"n":"Semoule complète cuite","g":250,"kcal":288},{"n":"Poulet","g":130,"kcal":214},{"n":"Tomates","g":120,"kcal":24},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":40,"kcal":100}]},{"nom":"Collation","desc":"","kcal":262,"items":[{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Pomme","g":150,"kcal":78},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Dîner","desc":"Omelette, légumes et pain","kcal":650,"items":[{"n":"Œufs durs","g":150,"kcal":225},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Pain complet","g":80,"kcal":200},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Yaourt grec 0 %","g":100,"kcal":60}]}]},"samedi":{"total":2439,"repas":[{"nom":"Petit-déjeuner","desc":"Avant la sortie longue","kcal":503,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Miel","g":15,"kcal":45}]},{"nom":"Sur le vélo","desc":"Deux à trois pauses","kcal":447,"items":[{"n":"Pain de mie complet","g":60,"kcal":150},{"n":"Jambon blanc","g":60,"kcal":69},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":20,"kcal":120}]},{"nom":"Déjeuner (au retour)","desc":"Riz, poulet, légumes","kcal":720,"items":[{"n":"Poulet","g":170,"kcal":280},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Dîner","desc":"Cabillaud et patate douce","kcal":769,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Patate douce","g":250,"kcal":215},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":50,"kcal":125},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":10,"kcal":30}]}]},"dimanche":{"total":1992,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Riz aux crevettes, à emporter","kcal":581,"items":[{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Crevettes","g":150,"kcal":150},{"n":"Carottes râpées","g":100,"kcal":41},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Collation","desc":"","kcal":298,"items":[{"n":"Noix","g":20,"kcal":130},{"n":"Pomme","g":150,"kcal":78},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Dîner","desc":"Soupe, tofu grillé et pain","kcal":630,"items":[{"n":"Soupe de légumes","g":350,"kcal":105},{"n":"Tofu ferme","g":150,"kcal":218},{"n":"Pain complet","g":70,"kcal":175},{"n":"Huile d'olive","g":8,"kcal":72},{"n":"Yaourt grec 0 %","g":100,"kcal":60}]}]}};
+
+const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MOTIFS = [
+  {id:'agenda', label:'Agenda', tip:'emploi du temps trop chargé'},
+  {id:'meteo', label:'Météo', tip:'pluie, vent ou chaleur'},
+  {id:'fatigue', label:'Fatigue', tip:'jambes lourdes, sommeil court'},
+  {id:'flemme', label:'Flemme', tip:'envie qui n\'était pas là'}
+];
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+const STORE = 'prepa2027.v1';
+let state = load();
+function load(){
+  try{ const raw = localStorage.getItem(STORE); if(raw) return normalize(JSON.parse(raw)); }catch(e){}
+  return normalize({});
+}
+function normalize(s){
+  s = s || {};
+  s.done = s.done || {};
+  s.notes = s.notes || {};
+  s.weights = s.weights || [];
+  s.reasons = s.reasons || {};
+  s.events = s.events || DEFAULT_EVENTS.slice();
+  return s;
+}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+const iso = d => d.toISOString().slice(0,10);
+const parse = s => new Date(s + 'T12:00:00');
+const fr = s => { const d = parse(s); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+const MOIS_COURT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtShort = s => { const d = parse(s); return DAYS[d.getDay()].slice(0,3) + '. ' + d.getDate() + ' ' + MOIS_COURT[d.getMonth()]; };
+
+function phaseOf(dateStr){
+  const t = parse(dateStr).getTime();
+  for(const p of PHASES){ if(t >= parse(p.from).getTime() && t <= parse(p.to).getTime()) return p; }
+  return PHASES[0];
+}
+function weekIndexInPhase(dateStr){
+  const p = phaseOf(dateStr);
+  const days = Math.floor((parse(dateStr) - parse(p.from)) / 86400000);
+  return Math.floor(days / 7);
+}
+function eventOn(dateStr){
+  return state.events.find(e => e.date === dateStr);
+}
+function sessionFor(dateStr){
+  const d = parse(dateStr);
+  const ev = eventOn(dateStr);
+  const p = phaseOf(dateStr);
+  const wd = d.getDay();
+  const w = weekIndexInPhase(dateStr);
+  const light = (w % 4 === 3);
+  if(ev) return {t:'Épreuve : ' + ev.name, d:ev.detail, r:9, race:true, phase:p.name, light:false, ev};
+  let base = TPL[p.id] ? TPL[p.id][wd] : null;
+  if(!base) return {t:'Repos', d:'Journée sans entraînement programmé', r:0, rest:true, phase:p.name, light:false, ev:null};
+  let s = {t:base.t, d:base.d, r:base.r, phase:p.name, light, ev};
+  if(light && !s.rest){
+    s.t = s.t + ' · semaine allégée';
+    s.d = s.d + '. On réduit de 40 % : c\'est la semaine où l\'on encaisse.';
+  }
+  if(ev){
+    s = {t:'Épreuve : ' + ev.name, d:ev.detail, r:9, race:true, phase:p.name, light:false, ev};
+  }
+  return s;
+}
+
+/* ---------- rendu ---------- */
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach(b => b.onclick = () => {
+  tabs.forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('section').forEach(s => s.classList.remove('on'));
+  document.getElementById(b.dataset.t).classList.add('on');
+  window.scrollTo({top:0});
+});
+
+function nextEvent(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  return state.events
+    .map(e => ({...e, ts: parse(e.date).getTime()}))
+    .filter(e => e.ts >= now.getTime())
+    .sort((a,b)=>a.ts-b.ts)[0];
+}
+function daysTo(dateStr){
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((parse(dateStr) - now) / 86400000);
+}
+
+function renderToday(){
+  const today = iso(new Date());
+  const s = sessionFor(today);
+  const ev = nextEvent();
+  const p = phaseOf(today);
+  const dEl = document.getElementById('today-date');
+  if(dEl) dEl.textContent = fr(today);
+  const cEl = document.getElementById('phase-chip');
+  if(cEl) cEl.textContent = p.name;
+  let html = '';
+  if(ev){
+    const j = daysTo(ev.date);
+    html += `<div class="card"><div class="meta">Prochain objectif</div>
+      <div class="big">${ev.name}</div>
+      <div class="desc">${fr(ev.date)} · dans ${j} jour${j>1?'s':''}</div>
+      <div class="kv"><span><b>${ev.detail}</b></span></div></div>`;
+  }
+  html += `<div class="card hero">
+    <div class="meta">Séance du jour</div>
+    <div class="big">${s.t}</div>
+    <div class="desc">${s.d}</div>
+    <div class="kv">
+      ${s.r ? `<span>Intensité <b>${s.r}/10</b></span>` : ''}
+      <span>Semaine <b>${weekIndexInPhase(today)+1}</b> de la phase</span>
+      ${s.light ? '<span>Allégée</span>' : ''}
+    </div>
+    ${ringHtml()}
+    <label class="check"><input type="checkbox" id="tick" ${state.done[today]?'checked':''}> Séance réalisée</label>
+    <div id="motif-box" style="${state.done[today]||s.rest?'display:none':''}">
+      <p class="hint" style="margin-top:12px">Pas faite ? Dites pourquoi : ça sert à ajuster la semaine suivante.</p>
+      <div class="motifs" id="motifs">
+        ${MOTIFS.map(m=>`<button data-m="${m.id}" class="${state.reasons[today]===m.id?'on':''}">${m.label}</button>`).join('')}
+      </div>
+    </div>
+    <textarea id="note" placeholder="Sensations, météo, ce que vous avez tenu ou pas…">${state.notes[today]||''}</textarea>
+    <p class="hint">Astuce : notez la durée réelle et votre ressenti. C'est ce qui permet d'ajuster la semaine suivante.</p>
+  </div>`;
+  const n = NUTRI[DAYS[new Date().getDay()]];
+  if(n){
+    html += `<div class="card"><h3>Nutrition du jour · ${n.total} kcal</h3>
+      ${n.repas.map(r=>`<div class="meal">
+        <div class="mh"><b>${r.nom}</b><span>${r.kcal} kcal</span></div>
+        ${r.desc?`<div class="why">${r.desc}</div>`:''}
+        <ul>${r.items.map(i=>`<li>${i.n} : <b>${i.g} g</b> <span class="k">· ${i.kcal} kcal</span></li>`).join('')}</ul>
+      </div>`).join('')}
+      <p class="hint">${foodTip(s)}</p>
+    </div>`;
+  }
+  document.getElementById('today').innerHTML = html;
+
+  document.getElementById('tick').onchange = e => {
+    if(e.target.checked){ state.done[today] = true; delete state.reasons[today]; }
+    else delete state.done[today];
+    save(); renderToday(); renderWeek();
+  };
+  document.querySelectorAll('#motifs button').forEach(b => b.onclick = () => {
+    const id = b.dataset.m;
+    if(state.reasons[today] === id) delete state.reasons[today]; else state.reasons[today] = id;
+    save(); renderToday(); renderWeek();
+  });
+  document.getElementById('note').oninput = e => { state.notes[today] = e.target.value; save(); };
+}
+
+function weekProgress(){
+  const now = new Date();
+  const monday = new Date(now); const shift = (now.getDay()+6)%7; monday.setDate(now.getDate()-shift);
+  let done = 0, total = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    const k = iso(d); const se = sessionFor(k);
+    if(!se.rest) total++;
+    if(state.done[k]) done++;
+  }
+  return {done, total};
+}
+function ringHtml(){
+  const {done,total} = weekProgress();
+  const ratio = total ? done/total : 0;
+  const C = 2*Math.PI*34;
+  const off = C * (1 - ratio);
+  return `<div class="ringrow">
+    <div class="ring">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+      </svg>
+      <div class="val"><b>${done}/${total}</b><small>semaine</small></div>
+    </div>
+    <div class="ringtxt">${done === 0 ? 'Aucune séance cochée cette semaine.' : (done === total ? 'Semaine complète, chapeau.' : done + ' séance' + (done>1?'s':'') + ' faite' + (done>1?'s':'') + ', il en reste ' + (total-done) + '.')}</div>
+  </div>`;
+}
+
+function foodTip(s){
+  if(s.race) return 'Jour de course : petit-déjeuner 3 h avant, glucides faciles à digérer, 1 bidon par heure, une barre ou une gelée toutes les 45 min. Rien de nouveau le jour J.';
+  if(s.rest) return 'Jour de repos : protéines à chaque repas, beaucoup de légumes, pas de féculents le soir si vous n\'avez pas faim.';
+  if(/Sortie longue|Sortie montagne|Col ou sortie/.test(s.t)) return 'Veille de sortie longue : féculents au dîner, petit-déjeuner complet, puis 60 g de glucides par heure pendant l\'effort.';
+  if(/seuil|PMA|force|fractionné|intervalles/i.test(s.t)) return 'Séance intense : une collation glucides et protéines dans l\'heure qui suit, et 30 g de protéines au repas suivant.';
+  return 'Journée classique : assiette méditerranéenne, une source de protéines de la taille de la paume, légumes à volonté, huile d\'olive.';
+}
+
+function motifReport(){
+  const counts = {};
+  Object.keys(state.reasons).forEach(k => {
+    const r = state.reasons[k];
+    if(r) counts[r] = (counts[r]||0) + 1;
+  });
+  const entries = Object.entries(counts).sort((a,b)=> b[1]-a[1]);
+  if(!entries.length) return '<p class="hint">Aucun motif enregistré pour le moment.</p>';
+  const total = entries.reduce((n,e)=>n+e[1],0);
+  const line = entries.map(([id,n]) => {
+    const m = MOTIFS.find(x=>x.id===id);
+    return (m ? m.label : id) + ' (' + n + ')';
+  }).join(' · ');
+  const top = entries[0][0];
+  const advice = {
+    agenda: 'Le motif dominant est l\'agenda. La réponse n\'est pas de forcer : raccourcissez la séance à 25 minutes ces jours-là, c\'est tenable entre deux réunions.',
+    meteo: 'Le motif dominant est la météo. Sortez le vélo d\'appartement en secours : 45 minutes de home-trainer valent mieux qu\'un samedi perdu.',
+    fatigue: 'Le motif dominant est la fatigue. Vérifiez le sommeil avant d\'ajouter du volume : une semaine allégée peut être plus utile qu\'une séance de plus.',
+    flemme: 'Le motif dominant est la flemme. Mettez le vélo d\'appartement devant un épisode de 40 minutes et arrêtez-vous à la fin : l\'objectif est de commencer, pas de finir.'
+  };
+  return '<p class="hint"><b>Motifs (' + total + ' séances manquées)</b> : ' + line + '</p>'
+    + '<p class="hint" style="color:#c9d6e4">' + (advice[top]||'') + '</p>';
+}
+
+function renderWeek(){
+  const now = new Date();
+  const monday = new Date(now); const shift = (now.getDay()+6)%7; monday.setDate(now.getDate()-shift);
+  let html = '<div class="card"><h3>Cette semaine</h3>';
+  let done = 0, total = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    const key = iso(d);
+    const s = sessionFor(key);
+    if(!s.rest) total++;
+    if(state.done[key]) done++;
+    const miss = (!state.done[key] && !s.rest && key <= iso(new Date()));
+    const reason = state.reasons[key];
+    html += `<div class="day ${state.done[key]?'done':''} ${key===iso(new Date())?'today':''}">
+      <div class="n">${fmtShort(key)}</div>
+      <div class="t">${s.t}${s.ev?'<span class="tag race">épreuve</span>':''}<small>${s.d}</small>
+        ${miss ? `<select class="sel" data-r="${key}">
+          <option value="">motif ?</option>
+          ${MOTIFS.map(m=>`<option value="${m.id}" ${reason===m.id?'selected':''}>${m.label}</option>`).join('')}
+        </select>` : ''}
+      </div>
+      <input type="checkbox" data-k="${key}" ${state.done[key]?'checked':''}>
+    </div>`;
+  }
+  html += `<p class="hint">${done} séance${done>1?'s':''} cochée${done>1?'s':''} sur ${total} prévues.</p>`;
+  html += motifReport();
+  html += '</div>';
+
+  html += '<div class="card"><h3>Deux semaines à venir</h3>';
+  for(let i=7;i<21;i++){
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    const key = iso(d); const s = sessionFor(key);
+    html += `<div class="day"><div class="n">${fmtShort(key)}</div><div class="t">${s.t}<small>${s.d}</small></div></div>`;
+  }
+  html += '</div>';
+  document.getElementById('week').innerHTML = html;
+  document.querySelectorAll('#week input[type=checkbox]').forEach(c => c.onchange = e => {
+    const k = e.target.dataset.k;
+    if(e.target.checked){ state.done[k] = true; delete state.reasons[k]; } else delete state.done[k];
+    save(); renderWeek(); renderToday();
+  });
+  document.querySelectorAll('#week select[data-r]').forEach(sel => sel.onchange = e => {
+    const k = e.target.dataset.r, v = e.target.value;
+    if(v) state.reasons[k] = v; else delete state.reasons[k];
+    save(); renderToday();
+  });
+}
+
+function renderWeights(){
+  const list = state.weights.slice().sort((a,b)=> a.d < b.d ? -1 : 1);
+  const last = list[list.length-1];
+  const first = list[0];
+  const start = 113;
+  const target = 93;
+  let stats = `Départ 113 kg · objectif 93 kg`;
+  if(last){
+    const lost = (start - last.w).toFixed(1);
+    stats += ` · actuel ${last.w} kg (${lost} kg perdus) · reste ${(last.w-target).toFixed(1)} kg`;
+  }
+  document.getElementById('w-stats').textContent = stats;
+
+  document.getElementById('w-list').innerHTML = list.slice().reverse().map((w,i,arr)=>{
+    const prev = arr[i+1];
+    const diff = prev ? (w.w - prev.w) : 0;
+    const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+    return `<div class="wrow"><span>${fr(w.d)}</span><span><b>${w.w} kg</b> ${prev?`<span class="delta ${cls}">${diff>0?'+':''}${diff.toFixed(1)}</span>`:''}</span></div>`;
+  }).join('') || '<p class="hint">Aucune pesée enregistrée. La première, ce dimanche.</p>';
+
+  drawChart(list);
+}
+function drawChart(list){
+  const c = document.getElementById('chart'), ctx = c.getContext('2d');
+  const W = c.width, H = c.height, pad = 34;
+  ctx.clearRect(0,0,W,H);
+  const target = 93;
+  const pts = list.length ? list : [];
+  const min = 90, max = 116;
+  const x = i => pad + (pts.length<=1 ? 0 : i*(W-2*pad)/(pts.length-1));
+  const y = w => H - pad - (w-min)*(H-2*pad)/(max-min);
+
+  ctx.strokeStyle = '#2a3543'; ctx.lineWidth = 1;
+  [95,100,105,110,115].forEach(v=>{
+    ctx.beginPath(); ctx.moveTo(pad,y(v)); ctx.lineTo(W-pad,y(v)); ctx.stroke();
+    ctx.fillStyle = '#6b7c8f'; ctx.font = '11px sans-serif'; ctx.fillText(v+' kg', 2, y(v)+4);
+  });
+  ctx.strokeStyle = '#4ade80'; ctx.setLineDash([6,6]); ctx.beginPath();
+  ctx.moveTo(pad,y(target)); ctx.lineTo(W-pad,y(target)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#4ade80'; ctx.font = '11px sans-serif'; ctx.fillText('objectif 93', W-pad-70, y(target)-6);
+
+  if(pts.length){
+    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.beginPath();
+    pts.forEach((p,i)=> i?ctx.lineTo(x(i),y(p.w)):ctx.moveTo(x(i),y(p.w)));
+    ctx.stroke();
+    pts.forEach((p,i)=>{ ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(x(i),y(p.w),3.5,0,7); ctx.fill(); });
+  }
+}
+
+/* ---------- nutrition ---------- */
+function renderFood(){
+  document.getElementById('food').innerHTML = `
+  <div class="card"><h3>La semaine en un coup d'œil</h3>
+    ${['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'].map(d=>{
+      const n = NUTRI[d];
+      return `<div class="wrow"><span>${d}</span><span><b>${n.total} kcal</b></span></div>`;
+    }).join('')}
+    <p class="hint">Moyenne : ${Math.round(['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'].reduce((t,d)=>t+NUTRI[d].total,0)/7)} kcal par jour. Les jours les plus lourds sont ceux où vous roulez le plus : le mercredi et le samedi.</p>
+  </div>
+  <div class="card"><h3>Le cadre</h3>
+    <ul>
+      <li><b>Rythme visé :</b> 20 kg en 12 mois, soit environ 0,4 kg par semaine. Plus vite, on perd du muscle et on reprend.</li>
+      <li><b>Total visé :</b> environ 2 150 kcal par jour en moyenne, avec plus les jours de vélo. Pour votre poids, c'est un déficit de l'ordre de 500 à 600 kcal. À ajuster après trois pesées : si le poids ne bouge pas, on retire 150 kcal.</li>
+      <li><b>Votre rythme :</b> café le matin, déjeuner qui se transporte, dîner cuisiné. Les menus du jour sont construits comme ça.</li>
+      <li><b>Protéines :</b> 130 à 150 g par jour, réparties sur les trois repas. C'est ce qui protège la masse musculaire en déficit.</li>
+      <li><b>Pesée :</b> le dimanche matin à jeun, après les toilettes, toujours dans les mêmes conditions. On regarde la tendance sur trois semaines, pas la variation d'une semaine.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Régime méditerranéen, version pratique</h3>
+    <ul>
+      <li>Huile d'olive comme matière grasse principale, une poignée de fruits à coque par jour.</li>
+      <li>Légumes à chaque repas, la moitié de l'assiette.</li>
+      <li>Poisson deux à trois fois par semaine, dont un gras (sardine, maquereau).</li>
+      <li>Légumineuses trois fois par semaine : lentilles, pois chiches, haricots.</li>
+      <li>Féculents complets, en quantité adaptée à la charge du jour : plus le mercredi et le samedi, moins les jours de repos.</li>
+      <li>Peu de produits ultra-transformés, très peu de sucres liquides, alcool occasionnel.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Les jours de la semaine</h3>
+    <ul>
+      <li><b>Lundi, vendredi :</b> séances courtes, assiette normale, pas de collation nécessaire.</li>
+      <li><b>Mardi, jeudi :</b> séance intense, ajoutez une collation (fruit + yaourt grec) et 30 g de protéines au repas suivant.</li>
+      <li><b>Mercredi :</b> 66 km, jour le plus dépensier. Féculents midi et soir, hydratation sérieuse.</li>
+      <li><b>Samedi :</b> sortie longue, féculents la veille au soir, 60 g de glucides par heure pendant l'effort, récupération protéinée dans l'heure.</li>
+      <li><b>Dimanche :</b> pesée à jeun, puis petit-déjeuner normal. Journée plus légère en glucides si les jambes sont lourdes.</li>
+    </ul>
+  </div>
+  <div class="notice">Ces repères sont généraux. À 113 kg avec un objectif de 20 kg et des épreuves d'endurance, un bilan avec un médecin du sport et un diététicien est vraiment recommandé avant de démarrer, ne serait-ce que pour vérifier tension, glycémie et cœur.</div>`;
+}
+
+/* ---------- épreuves ---------- */
+function renderEvents(){
+  const list = state.events.slice().sort((a,b)=> a.date < b.date ? -1 : 1);
+  document.getElementById('events').innerHTML = `
+  <div class="card"><h3>Mes épreuves</h3>
+    ${list.map(e=>`<div class="ev"><div><b>${e.name}</b><small>${e.detail}</small><small>${fr(e.date)} · dans ${daysTo(e.date)} jours</small></div>
+      <input type="date" value="${e.date}" data-ev="${e.id}"></div>`).join('')}
+    <p class="hint">Les dates des Cols Connectés 2027 ne sont pas encore publiées : j'ai repris celles de 2026, à corriger ici dès l'annonce. Paris-Nice Challenge, l'Ardéchoise et le Swimrun sont déjà sur leurs dates 2027.</p>
+  </div>`;
+  document.querySelectorAll('[data-ev]').forEach(inp => inp.onchange = e => {
+    const ev = state.events.find(x=>x.id===e.target.dataset.ev);
+    if(ev){ ev.date = e.target.value; save(); renderAll(); }
+  });
+}
+
+/* ---------- poids ---------- */
+document.getElementById('w-save').onclick = () => {
+  const v = parseFloat(document.getElementById('w-input').value.replace(',','.'));
+  if(!v || v < 50 || v > 200) return;
+  const today = iso(new Date());
+  state.weights = state.weights.filter(w => w.d !== today);
+  state.weights.push({d: today, w: Math.round(v*10)/10});
+  save();
+  document.getElementById('w-input').value = '';
+  renderWeights();
+};
+document.getElementById('exp').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'prepa2027-sauvegarde.json';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+document.getElementById('imp').onclick = () => document.getElementById('file').click();
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const data = JSON.parse(r.result);
+      state = normalize(data); save(); renderAll();
+    }catch(err){ alert('Fichier illisible.'); }
+  };
+  r.readAsText(f);
+};
+
+function renderAll(){
+  renderToday(); renderWeek(); renderWeights(); renderFood(); renderEvents();
+}
+renderAll();
+setInterval(renderToday, 60000);
+</script>
+</body>
+</html>
