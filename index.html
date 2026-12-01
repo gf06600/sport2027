@@ -6,179 +6,186 @@
 <title>Prépa 2027 · Cols, Ardéchoise, Swimrun</title>
 <style>
   :root{
-    --bg:#0a0e13;
-    --bg2:#0f151d;
-    --card:rgba(255,255,255,.035);
-    --card-solid:#141b24;
-    --line:rgba(255,255,255,.09);
-    --text:#eef4fa;
-    --muted:#8b9aab;
-    --accent:#4ade80;
-    --accent-soft:rgba(74,222,128,.14);
-    --blue:#5aa9ff;
-    --amber:#f5b73d;
-    --radius:20px;
+    --bg:#f3f6fb;
+    --bg2:#e9eefa;
+    --card:#ffffff;
+    --card-solid:#ffffff;
+    --line:#e2e8f3;
+    --text:#111c2e;
+    --muted:#66748b;
+    --accent:#2f6fed;
+    --accent-soft:#e8f0fe;
+    --green:#15803d;
+    --green-soft:#e7f6ec;
+    --amber:#b45309;
+    --amber-soft:#fdf3e3;
+    --red:#b91c1c;
+    --red-soft:#fdeaea;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(17,28,46,.04), 0 12px 28px -20px rgba(17,28,46,.35);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0;color:var(--text);line-height:1.5;
+    margin:0;color:var(--text);line-height:1.55;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
     background:
-      radial-gradient(900px 500px at 10% -10%, rgba(74,222,128,.10), transparent 60%),
-      radial-gradient(700px 400px at 100% 0%, rgba(90,169,255,.10), transparent 55%),
+      radial-gradient(820px 420px at 8% -12%, rgba(47,111,237,.10), transparent 62%),
+      radial-gradient(680px 380px at 100% -4%, rgba(120,140,175,.14), transparent 58%),
       var(--bg);
     min-height:100vh;
     padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:760px;margin:0 auto}
 
   /* ---------- entête ---------- */
   .head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
-  .head h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
-  .head .date{font-size:12px;color:var(--muted);margin-top:3px;text-transform:capitalize}
-  .chip{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
-    color:var(--accent);background:var(--accent-soft);border:1px solid rgba(74,222,128,.25);
-    border-radius:999px;padding:5px 10px;white-space:nowrap}
+  .head h1{font-size:20px;margin:0;font-weight:750;letter-spacing:-.4px;color:#0d1728}
+  .head .date{font-size:12px;color:var(--muted);margin-top:4px;text-transform:capitalize}
+  .chip{font-size:10px;font-weight:750;letter-spacing:.7px;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);border:1px solid #d3e2fd;
+    border-radius:999px;padding:6px 11px;white-space:nowrap}
 
   /* ---------- onglets ---------- */
-  .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding:4px;
-    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;scrollbar-width:none}
+  .tabs{display:flex;gap:5px;overflow-x:auto;margin:0 0 16px;padding:5px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;scrollbar-width:none;
+    box-shadow:var(--shadow)}
   .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;
+  .tabs button{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:650;padding:9px 15px;
     border-radius:999px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.18s}
-  .tabs button.on{background:var(--text);color:#0a0e13}
+  .tabs button.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgba(47,111,237,.9)}
 
   /* ---------- cartes ---------- */
   section{display:none}
   section.on{display:block;animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .card{
-    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    background:var(--card);
     border:1px solid var(--line);border-radius:var(--radius);
     padding:18px;margin-bottom:14px;
-    box-shadow:0 12px 30px -22px rgba(0,0,0,.9);
+    box-shadow:var(--shadow);
   }
-  .card.hero{background:linear-gradient(150deg, rgba(74,222,128,.13), rgba(90,169,255,.07) 55%, rgba(255,255,255,.02));
-    border-color:rgba(74,222,128,.22)}
-  .card h3{margin:0 0 4px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .meta{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--accent);font-weight:700}
-  .big{font-size:21px;font-weight:750;letter-spacing:-.3px;margin:8px 0 6px;line-height:1.25}
-  .desc{font-size:14px;color:#cfdae6;margin:8px 0 0}
+  .card.hero{background:linear-gradient(150deg,#eef4ff,#f8fbff 58%,#ffffff);
+    border-color:#d6e3fb}
+  .card h3{margin:0 0 4px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:750}
+  .meta{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--accent);font-weight:750}
+  .big{font-size:21px;font-weight:750;letter-spacing:-.4px;margin:8px 0 6px;line-height:1.25;color:#0d1728}
+  .desc{font-size:14px;color:#3c4a60;margin:8px 0 0}
   .kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .kv span{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;
+  .kv span{background:#f5f8fd;border:1px solid var(--line);border-radius:11px;
     padding:7px 12px;font-size:12px;color:var(--muted)}
-  .kv b{color:var(--text);font-weight:650}
+  .kv b{color:#1b2a41;font-weight:700}
 
   /* ---------- anneau de progression ---------- */
   .ringrow{display:flex;align-items:center;gap:16px;margin-top:6px}
   .ring{flex:0 0 auto;position:relative;width:84px;height:84px}
   .ring svg{transform:rotate(-90deg)}
   .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .ring .val b{font-size:17px;font-weight:750;line-height:1}
+  .ring .val b{font-size:17px;font-weight:750;line-height:1;color:#0d1728}
   .ring .val small{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
   .ringtxt{font-size:12.5px;color:var(--muted)}
 
   /* ---------- check & motifs ---------- */
-  .check{display:flex;align-items:center;gap:11px;margin-top:16px;font-size:14.5px;font-weight:600;
-    padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);cursor:pointer}
-  .check input{width:21px;height:21px;accent-color:#4ade80}
+  .check{display:flex;align-items:center;gap:11px;margin-top:16px;font-size:14.5px;font-weight:650;
+    padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#f8fafd;cursor:pointer}
+  .check input{width:21px;height:21px;accent-color:var(--accent)}
   .motifs{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-  .motifs button{font:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;
-    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.15s}
-  .motifs button.on{background:rgba(245,183,61,.15);border-color:rgba(245,183,61,.45);color:#f8cd7a}
+  .motifs button{font:inherit;font-size:12.5px;font-weight:650;padding:9px 14px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;transition:.15s}
+  .motifs button.on{background:var(--amber-soft);border-color:#f0d3a8;color:var(--amber)}
   .mstate{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
-  .mstate small{color:#9fb0bb;font-size:12px;margin-right:2px}
-  .mstate button{font:inherit;font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#c7d2d9;cursor:pointer}
-  .mstate button.on-yes{background:rgba(74,222,128,.18);border-color:rgba(74,222,128,.45);color:#86efac}
-  .mstate button.on-part{background:rgba(245,183,61,.16);border-color:rgba(245,183,61,.45);color:#f8cd7a}
-  .mstate button.on-no{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.42);color:#fca5a5}
+  .mstate small{color:#7b8798;font-size:12px;margin-right:2px}
+  .mstate button{font:inherit;font-size:12px;font-weight:650;padding:8px 12px;border-radius:999px;background:#f4f7fb;border:1px solid var(--line);color:#4a5a72;cursor:pointer}
+  .mstate button.on-yes{background:var(--green-soft);border-color:#bfe4cb;color:var(--green)}
+  .mstate button.on-part{background:var(--amber-soft);border-color:#f0d3a8;color:var(--amber)}
+  .mstate button.on-no{background:var(--red-soft);border-color:#f3c4c4;color:var(--red)}
 
   textarea,input[type=text],input[type=number],input[type=date]{
-    width:100%;font:inherit;font-size:14px;background:rgba(0,0,0,.32);color:var(--text);
+    width:100%;font:inherit;font-size:14px;background:#f8fafd;color:var(--text);
     border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}
   textarea{min-height:70px;resize:vertical}
-  textarea:focus,input:focus{outline:none;border-color:rgba(74,222,128,.45)}
+  textarea:focus,input:focus{outline:none;border-color:#a9c6fb;box-shadow:0 0 0 3px rgba(47,111,237,.10)}
 
   /* ---------- semaine ---------- */
-  .day{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:flex-start}
+  .day{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #eef2f8;align-items:flex-start}
   .day:last-child{border-bottom:none;padding-bottom:0}
   .day .n{font-size:11.5px;color:var(--muted);min-width:62px;text-transform:capitalize;padding-top:2px}
-  .day .t{font-size:13.5px;flex:1;font-weight:600}
+  .day .t{font-size:13.5px;flex:1;font-weight:650;color:#17263c}
   .day .t small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;font-weight:400;line-height:1.45}
-  .day.done .t{opacity:.4;text-decoration:line-through}
-  .day.today{background:rgba(74,222,128,.07);border-radius:12px;padding-left:10px;padding-right:10px;margin:0 -10px}
-  .day.today .n{color:var(--accent);font-weight:700}
-  .day input[type=checkbox]{width:20px;height:20px;accent-color:#4ade80;margin-top:1px}
+  .day.done .t{opacity:.45;text-decoration:line-through}
+  .day.today{background:var(--accent-soft);border-radius:12px;padding-left:10px;padding-right:10px;margin:0 -10px}
+  .day.today .n{color:var(--accent);font-weight:750}
+  .day input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin-top:1px}
 
   .tag{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;border-radius:6px;padding:3px 6px;margin-left:7px;vertical-align:middle}
-  .tag.col{background:rgba(90,169,255,.16);color:#9ccbff}
-  .tag.race{background:rgba(245,183,61,.18);color:#f8cd7a}
+  .tag.col{background:#e8f0fe;color:#1d4ed8}
+  .tag.race{background:var(--amber-soft);color:var(--amber)}
 
   /* ---------- listes / boutons ---------- */
   .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-  button.act{font:inherit;font-size:13.5px;font-weight:650;border-radius:13px;padding:12px 16px;
-    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;transition:.15s}
+  button.act{font:inherit;font-size:13.5px;font-weight:700;border-radius:13px;padding:12px 16px;
+    border:1px solid var(--line);background:#fff;color:#1b2a41;cursor:pointer;transition:.15s}
   button.act:active{transform:scale(.985)}
-  button.act.primary{background:var(--accent);color:#05230f;border-color:transparent}
-  ul{margin:10px 0 0;padding-left:19px;font-size:13.5px;color:#cfdae6}
+  button.act.primary{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 8px 18px -12px rgba(47,111,237,.95)}
+  ul{margin:10px 0 0;padding-left:19px;font-size:13.5px;color:#3c4a60}
   li{margin-bottom:7px}
   .hint{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
-  .wrow{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .wrow{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid #eef2f8}
   .wrow:last-child{border-bottom:none}
-  .delta.up{color:#f87171}
-  .delta.down{color:var(--accent)}
-  canvas{width:100%;height:auto;margin-top:12px;background:rgba(0,0,0,.3);border-radius:14px;border:1px solid var(--line)}
+  .delta.up{color:var(--red)}
+  .delta.down{color:var(--green)}
+  canvas{width:100%;height:auto;margin-top:12px;background:#f8fafd;border-radius:14px;border:1px solid var(--line)}
 
   /* ---------- repas ---------- */
-  .meal{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .meal{margin-top:14px;padding-top:14px;border-top:1px solid #eef2f8}
   .meal:first-of-type{border-top:none;padding-top:0;margin-top:6px}
   .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .mh b{font-size:13.5px;font-weight:700}
+  .mh b{font-size:13.5px;font-weight:750;color:#17263c}
   .mh span{font-size:11.5px;color:var(--accent);font-weight:750;white-space:nowrap}
   .meal ul{list-style:none;padding:0;margin:8px 0 0}
-  .meal li{font-size:12.5px;color:#cfdae6;padding:3px 0;margin:0;display:flex;justify-content:space-between;gap:10px}
+  .meal li{font-size:12.5px;color:#3c4a60;padding:3px 0;margin:0;display:flex;justify-content:space-between;gap:10px}
   .meal li .k{color:var(--muted);font-size:11.5px;white-space:nowrap}
   .why{font-size:11.5px;color:var(--muted);margin-top:4px}
 
   /* ---------- épreuves ---------- */
-  .ev{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .ev{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #eef2f8}
   .ev:last-child{border-bottom:none}
-  .ev b{font-size:13.5px}
+  .ev b{font-size:13.5px;color:#17263c}
   .ev small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
   .ev input{width:138px;margin:0;font-size:12.5px;padding:8px}
 
-  .notice{background:rgba(245,183,61,.08);border:1px solid rgba(245,183,61,.28);color:#f0d59c;
+  .notice{background:var(--amber-soft);border:1px solid #f2ddbd;color:#7a4b12;
     font-size:12.5px;border-radius:16px;padding:14px;margin-bottom:14px;line-height:1.55}
   @media (max-width:430px){
-    .head h1{font-size:17px}
+    .head h1{font-size:18px}
     .big{font-size:19px}
-    .card{padding:16px;border-radius:18px}
+    .card{padding:16px;border-radius:16px}
   }
 
   /* navigation jour par jour */
   .daynav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-  .daynav button{flex:0 0 auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e8eef2;font:inherit;font-size:15px;padding:11px 14px;border-radius:14px;cursor:pointer;min-width:46px}
+  .daynav button{flex:0 0 auto;background:#fff;border:1px solid var(--line);color:#1b2a41;font:inherit;font-size:15px;padding:11px 14px;border-radius:14px;cursor:pointer;min-width:46px;box-shadow:var(--shadow)}
   .daynav button:active{transform:scale(.97)}
-  .daynav .lbl{flex:1;text-align:center;font-size:13px;color:#9fb0bb;line-height:1.3}
-  .daynav .lbl b{display:block;color:#e8eef2;font-size:15px}
-  .daynav .back{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.35);color:#4ade80;font-size:13px;padding:8px 12px;min-width:0}
+  .daynav .lbl{flex:1;text-align:center;font-size:13px;color:var(--muted);line-height:1.3}
+  .daynav .lbl b{display:block;color:#0d1728;font-size:15px;font-weight:750}
+  .daynav .back{background:var(--accent-soft);border-color:#d3e2fd;color:var(--accent);font-size:13px;font-weight:700;padding:8px 12px;min-width:0}
 
-  .alc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
-  .alc small{display:block;color:#9fb0bb;font-size:12px;margin-top:3px;line-height:1.35}
+  .alc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#f8fafd;border:1px solid var(--line)}
+  .alc small{display:block;color:#7b8798;font-size:12px;margin-top:3px;line-height:1.35}
   .alc-ctl{display:flex;align-items:center;gap:10px}
-  .alc-ctl button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#e8eef2;font:inherit;font-size:18px;line-height:1;width:38px;height:38px;border-radius:12px;cursor:pointer}
-  .alc-ctl b{min-width:22px;text-align:center;font-size:18px}
+  .alc-ctl button{background:#fff;border:1px solid var(--line);color:#1b2a41;font:inherit;font-size:18px;line-height:1;width:38px;height:38px;border-radius:12px;cursor:pointer}
+  .alc-ctl b{min-width:22px;text-align:center;font-size:18px;color:#0d1728}
 
-.cuts{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
-.cuts summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.cuts{margin-top:12px;border-top:1px solid #eef2f8;padding-top:10px}
+.cuts summary{cursor:pointer;font-weight:650;font-size:14px;padding:4px 0;color:#17263c}
 .cutkeys{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.cutkeys>div{flex:1 1 40%;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
-.cutkeys b{display:block;font-size:16px}
-.cutkeys small{color:#9aa4b2;font-size:11px}
+.cutkeys>div{flex:1 1 40%;background:#f5f8fd;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cutkeys b{display:block;font-size:16px;color:#0d1728}
+.cutkeys small{color:#7b8798;font-size:11px}
 .cuttab{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
-.cuttab th{text-align:left;color:#9aa4b2;font-weight:600;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
-.cuttab td{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.cuttab th{text-align:left;color:#7b8798;font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line)}
+.cuttab td{padding:4px 2px;border-bottom:1px solid #eef2f8;color:#3c4a60}
 .cuttab td:last-child{text-align:right}
 
 .opts{margin-top:6px}
@@ -186,6 +193,7 @@
 .wopts{display:flex;flex-direction:column;gap:2px;margin-top:4px}
 .wc{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
 </style>
+
 </head>
 <body>
 
@@ -342,7 +350,7 @@ const TPL = {
     0:{t:'Repos ou natation', d:'30 min de nage facile si l\'envie est là', r:2},
   },
 };
-const NUTRI = {"lundi":{"total":1994,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, puis yaourt et flocons","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Salade de lentilles aux œufs durs","kcal":758,"items":[{"n":"Lentilles cuites","g":250,"kcal":288},{"n":"Œufs durs","g":100,"kcal":150},{"n":"Tomates","g":150,"kcal":30},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":80,"kcal":200}]},{"nom":"Collation","desc":"","kcal":198,"items":[{"n":"Amandes","g":20,"kcal":120},{"n":"Pomme","g":150,"kcal":78}]},{"nom":"Dîner","desc":"Cabillaud au four, riz et légumes","kcal":606,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Riz complet cuit","g":250,"kcal":288}]}]},"mardi":{"total":2136,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Poulet froid et quinoa","kcal":670,"items":[{"n":"Poulet","g":150,"kcal":248},{"n":"Quinoa cuit","g":250,"kcal":300},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":100,"kcal":20},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Collation","desc":"Avant ou après la séance","kcal":315,"items":[{"n":"Pain complet","g":50,"kcal":125},{"n":"Fromage blanc 0 %","g":150,"kcal":70},{"n":"Miel","g":10,"kcal":30},{"n":"Banane","g":100,"kcal":90}]},{"nom":"Dîner","desc":"Pâtes complètes au thon","kcal":668,"items":[{"n":"Pâtes complètes cuites","g":300,"kcal":390},{"n":"Thon au naturel","g":120,"kcal":138},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90}]}]},"mercredi":{"total":2234,"repas":[{"nom":"Petit-déjeuner","desc":"Bol d’avoine, avant les 66 km","kcal":548,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Déjeuner (emporté)","desc":"Sandwich complet poulet-houmous","kcal":627,"items":[{"n":"Pain complet","g":100,"kcal":250},{"n":"Poulet","g":150,"kcal":248},{"n":"Salade verte","g":60,"kcal":9},{"n":"Tomates","g":100,"kcal":20},{"n":"Houmous","g":40,"kcal":100}]},{"nom":"Collation (sur le vélo)","desc":"À emporter dans la sacoche","kcal":327,"items":[{"n":"Pain de mie complet","g":60,"kcal":150},{"n":"Jambon blanc","g":60,"kcal":69},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Dîner","desc":"Steak haché et patate douce","kcal":732,"items":[{"n":"Steak haché 5 %","g":150,"kcal":195},{"n":"Patate douce","g":300,"kcal":258},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":15,"kcal":45}]}]},"jeudi":{"total":2142,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et pomme","kcal":453,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Pomme","g":150,"kcal":78}]},{"nom":"Déjeuner (emporté)","desc":"Salade de pois chiches à la feta","kcal":757,"items":[{"n":"Pois chiches cuits","g":220,"kcal":352},{"n":"Feta","g":40,"kcal":104},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":120,"kcal":24},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":70,"kcal":175}]},{"nom":"Collation","desc":"","kcal":210,"items":[{"n":"Amandes","g":20,"kcal":120},{"n":"Banane","g":100,"kcal":90}]},{"nom":"Dîner","desc":"Saumon, riz et légumes rôtis","kcal":722,"items":[{"n":"Saumon","g":150,"kcal":300},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":8,"kcal":72}]}]},"vendredi":{"total":2072,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt et avoine","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Taboulé de semoule au poulet","kcal":728,"items":[{"n":"Semoule complète cuite","g":250,"kcal":288},{"n":"Poulet","g":130,"kcal":214},{"n":"Tomates","g":120,"kcal":24},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":40,"kcal":100}]},{"nom":"Collation","desc":"","kcal":262,"items":[{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Pomme","g":150,"kcal":78},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Dîner","desc":"Omelette, légumes et pain","kcal":650,"items":[{"n":"Œufs durs","g":150,"kcal":225},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Pain complet","g":80,"kcal":200},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Yaourt grec 0 %","g":100,"kcal":60}]}]},"samedi":{"total":2439,"repas":[{"nom":"Petit-déjeuner","desc":"Avant la sortie longue","kcal":503,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Miel","g":15,"kcal":45}]},{"nom":"Sur le vélo","desc":"Deux à trois pauses","kcal":447,"items":[{"n":"Pain de mie complet","g":60,"kcal":150},{"n":"Jambon blanc","g":60,"kcal":69},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":20,"kcal":120}]},{"nom":"Déjeuner (au retour)","desc":"Riz, poulet, légumes","kcal":720,"items":[{"n":"Poulet","g":170,"kcal":280},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Dîner","desc":"Cabillaud et patate douce","kcal":769,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Patate douce","g":250,"kcal":215},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":50,"kcal":125},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":10,"kcal":30}]}]},"dimanche":{"total":1992,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Riz aux crevettes, à emporter","kcal":581,"items":[{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Crevettes","g":150,"kcal":150},{"n":"Carottes râpées","g":100,"kcal":41},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Collation","desc":"","kcal":298,"items":[{"n":"Noix","g":20,"kcal":130},{"n":"Pomme","g":150,"kcal":78},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Dîner","desc":"Soupe, tofu grillé et pain","kcal":630,"items":[{"n":"Soupe de légumes","g":350,"kcal":105},{"n":"Tofu ferme","g":150,"kcal":218},{"n":"Pain complet","g":70,"kcal":175},{"n":"Huile d'olive","g":8,"kcal":72},{"n":"Yaourt grec 0 %","g":100,"kcal":60}]}]}};
+const NUTRI = {"lundi":{"total":1990,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, puis yaourt et flocons","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Salade de lentilles aux œufs durs","kcal":758,"items":[{"n":"Lentilles cuites","g":250,"kcal":288},{"n":"Œufs durs","g":100,"kcal":150},{"n":"Tomates","g":150,"kcal":30},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":80,"kcal":200}]},{"nom":"Dîner","desc":"Cabillaud au four, riz et légumes","kcal":800,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Pain complet","g":40,"kcal":100}]}]},"mardi":{"total":1915,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Poulet froid et quinoa","kcal":670,"items":[{"n":"Poulet","g":150,"kcal":248},{"n":"Quinoa cuit","g":250,"kcal":300},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":100,"kcal":20},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Dîner","desc":"Pâtes complètes au thon","kcal":762,"items":[{"n":"Pâtes complètes cuites","g":300,"kcal":390},{"n":"Thon au naturel","g":120,"kcal":138},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Fromage blanc 0 %","g":200,"kcal":94}]}]},"mercredi":{"total":2082,"repas":[{"nom":"Petit-déjeuner","desc":"Bol d’avoine, avant les 66 km","kcal":548,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":15,"kcal":90}]},{"nom":"Déjeuner (emporté)","desc":"Sandwich complet poulet-houmous","kcal":802,"items":[{"n":"Pain complet","g":100,"kcal":250},{"n":"Poulet","g":150,"kcal":248},{"n":"Salade verte","g":60,"kcal":9},{"n":"Tomates","g":100,"kcal":20},{"n":"Houmous","g":40,"kcal":100},{"n":"Œufs durs","g":50,"kcal":75},{"n":"Pain complet","g":40,"kcal":100}]},{"nom":"Dîner","desc":"Steak haché et patate douce","kcal":732,"items":[{"n":"Steak haché 5 %","g":150,"kcal":195},{"n":"Patate douce","g":300,"kcal":258},{"n":"Légumes verts","g":200,"kcal":50},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":15,"kcal":45}]}]},"jeudi":{"total":1932,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et pomme","kcal":453,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Pomme","g":150,"kcal":78}]},{"nom":"Déjeuner (emporté)","desc":"Salade de pois chiches à la feta","kcal":757,"items":[{"n":"Pois chiches cuits","g":220,"kcal":352},{"n":"Feta","g":40,"kcal":104},{"n":"Concombre","g":100,"kcal":12},{"n":"Tomates","g":120,"kcal":24},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":70,"kcal":175}]},{"nom":"Dîner","desc":"Saumon, riz et légumes rôtis","kcal":722,"items":[{"n":"Saumon","g":150,"kcal":300},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":8,"kcal":72}]}]},"vendredi":{"total":2000,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt et avoine","kcal":432,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Myrtilles","g":100,"kcal":57}]},{"nom":"Déjeuner (emporté)","desc":"Taboulé de semoule au poulet","kcal":728,"items":[{"n":"Semoule complète cuite","g":250,"kcal":288},{"n":"Poulet","g":130,"kcal":214},{"n":"Tomates","g":120,"kcal":24},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":40,"kcal":100}]},{"nom":"Dîner","desc":"Omelette, légumes et pain","kcal":840,"items":[{"n":"Œufs durs","g":150,"kcal":225},{"n":"Légumes verts","g":300,"kcal":75},{"n":"Pain complet","g":80,"kcal":200},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Yaourt grec 0 %","g":100,"kcal":60},{"n":"Pain complet","g":40,"kcal":100},{"n":"Amandes","g":15,"kcal":90}]}]},"samedi":{"total":2439,"repas":[{"nom":"Petit-déjeuner","desc":"Avant la sortie longue","kcal":503,"items":[{"n":"Flocons d'avoine","g":70,"kcal":262},{"n":"Lait demi-écrémé","g":250,"kcal":88},{"n":"Banane","g":120,"kcal":108},{"n":"Miel","g":15,"kcal":45}]},{"nom":"Sur le vélo","desc":"Deux à trois pauses","kcal":447,"items":[{"n":"Pain de mie complet","g":60,"kcal":150},{"n":"Jambon blanc","g":60,"kcal":69},{"n":"Banane","g":120,"kcal":108},{"n":"Amandes","g":20,"kcal":120}]},{"nom":"Déjeuner (au retour)","desc":"Riz, poulet, légumes","kcal":720,"items":[{"n":"Poulet","g":170,"kcal":280},{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90}]},{"nom":"Dîner","desc":"Cabillaud et patate douce","kcal":769,"items":[{"n":"Cabillaud","g":180,"kcal":153},{"n":"Patate douce","g":250,"kcal":215},{"n":"Légumes verts","g":250,"kcal":62},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":50,"kcal":125},{"n":"Fromage blanc 0 %","g":200,"kcal":94},{"n":"Miel","g":10,"kcal":30}]}]},"dimanche":{"total":2098,"repas":[{"nom":"Petit-déjeuner","desc":"Café noir, yaourt, avoine et banane","kcal":483,"items":[{"n":"Yaourt grec 0 %","g":250,"kcal":150},{"n":"Flocons d'avoine","g":60,"kcal":225},{"n":"Banane","g":120,"kcal":108}]},{"nom":"Déjeuner (emporté)","desc":"Riz aux crevettes, à emporter","kcal":891,"items":[{"n":"Riz complet cuit","g":250,"kcal":288},{"n":"Crevettes","g":150,"kcal":150},{"n":"Carottes râpées","g":100,"kcal":41},{"n":"Concombre","g":100,"kcal":12},{"n":"Huile d'olive","g":10,"kcal":90},{"n":"Pain complet","g":50,"kcal":125},{"n":"Amandes","g":10,"kcal":60},{"n":"Pain complet","g":50,"kcal":125}]},{"nom":"Dîner","desc":"Soupe, tofu grillé et pain","kcal":724,"items":[{"n":"Soupe de légumes","g":350,"kcal":105},{"n":"Tofu ferme","g":150,"kcal":218},{"n":"Pain complet","g":70,"kcal":175},{"n":"Huile d'olive","g":8,"kcal":72},{"n":"Yaourt grec 0 %","g":100,"kcal":60},{"n":"Fromage blanc 0 %","g":200,"kcal":94}]}]}};
 
 const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const MOTIFS = [
@@ -400,6 +408,30 @@ function weekIndexInPhase(dateStr){
 function eventOn(dateStr){
   return state.events.find(e => e.date === dateStr);
 }
+/* Durée des sorties longues du samedi, semaine par semaine dans la phase.
+   Objectif : 5 h avant Paris-Nice (13 mars), 180 km avant l'Ardéchoise (12 juin). */
+const SAT_RAMP = {
+  force:  ['3 h','3 h 30','5 h','3 h','3 h','3 h 30','4 h','3 h','4 h'],
+  cols1:  ['4 h','4 h','4 h 30','3 h','4 h 30','5 h 30','3 h','3 h','5 h'],
+  cols2:  ['2 h 30','3 h 30','5 h','3 h','5 h 30','6 h','4 h 30','3 h','5 h'],
+  aout:   ['4 h 30','5 h','5 h 30','3 h','5 h','4 h 30','5 h','4 h 30','4 h'],
+};
+const SAT_EXTRA = {
+  force:' avec 3 à 5 montées de 8 à 12 min à RPE 7',
+  cols1:', 1 000 à 1 800 m de dénivelé, gestion régulière',
+  cols2:', 1 800 à 3 000 m de dénivelé, ravitaillement testé',
+  aout:', un gros col, gestion de l\'effort'
+};
+function saturdayPlan(phaseId, w){
+  const list = SAT_RAMP[phaseId];
+  if(!list) return null;
+  if(phaseId==='cols1' && w===5){
+    return {t:'Sortie longue · 180 km', r:7, d:'6 h à 6 h 30, 180 km avec du dénivelé, ravitaillement testé à l\'identique du jour de l\'Ardéchoise'};
+  }
+  const h = list[Math.min(w, list.length-1)];
+  const easy = /^[23] h/.test(h);
+  return {h, easy, d: easy ? h + ' souple, jambes légères, sans chercher la performance' : h + SAT_EXTRA[phaseId]};
+}
 function sessionFor(dateStr){
   const d = parse(dateStr);
   const ev = eventOn(dateStr);
@@ -412,6 +444,9 @@ function sessionFor(dateStr){
     if(TRIP.rest.includes(dateStr)){
       return {t:'Repos', d:'Journée en voiture, aucune séance programmée. On reprend le lendemain.', r:0, rest:true, phase:p.name, light:false, ev:null, trip:true};
     }
+    if(wd === 2 || wd === 4){
+      return {t:'Jour de repos', d:'', r:0, rest:true, phase:p.name, light:false, ev:null, trip:true};
+    }
     const ov = TRIP.overrides[dateStr];
     const tb = ov || TRIP.days[wd] || {t:'Marche', d:'45 min de marche tranquille'};
     const d = tb.d.charAt(0).toLowerCase() + tb.d.slice(1);
@@ -422,9 +457,19 @@ function sessionFor(dateStr){
   let base = TPL[p.id] ? TPL[p.id][wd] : null;
   if(!base) return {t:'Repos', d:'Journée sans entraînement programmé', r:0, rest:true, phase:p.name, light:false, ev:null};
   let s = {t:base.t, d:base.d, r:base.r, rest:!!base.rest, o:base.o||null, phase:p.name, light, ev};
+  if(wd === 6){
+    const sp = saturdayPlan(p.id, w);
+    if(sp && sp.t){ s.t = sp.t; s.d = sp.d; s.r = sp.r; }
+    else if(sp && sp.d){ s.d = sp.d; if(sp.easy) s.r = 5; }
+  }
   if(light && !s.rest){
     s.t = s.t + ' · semaine allégée';
-    s.d = s.d + '. On réduit de 40 % : c\'est la semaine où l\'on encaisse.';
+    if(wd === 6){
+      s.d = '3 h souple, sans chercher la performance. C\'est la semaine où l\'on encaisse, pas celle où l\'on progresse.';
+      s.r = 4;
+    } else {
+      s.d = s.d + '. Semaine allégée : faites la séance, mais en restant loin de l\'échec.';
+    }
   }
   if(ev){
     s = {t:'Épreuve : ' + ev.name, d:ev.detail, r:9, race:true, phase:p.name, light:false, ev};
@@ -472,13 +517,6 @@ function renderToday(){
     <button data-nav="1" aria-label="Jour suivant">›</button>
     ${today===realToday?'':'<button class="back" data-nav="0">Aujourd’hui</button>'}${''}
   </div>`;
-  if(ev){
-    const j = daysTo(ev.date);
-    html += `<div class="card"><div class="meta">Prochain objectif</div>
-      <div class="big">${ev.name}</div>
-      <div class="desc">${fr(ev.date)} · dans ${j} jour${j>1?'s':''}</div>
-      <div class="kv"><span><b>${ev.detail}</b></span></div></div>`;
-  }
   const heroBody = s.rest ? '' : `<div class="kv">
       ${s.r ? `<span>Intensité <b>${s.r}/10</b></span>` : ''}
       <span>Semaine <b>${weekIndexInPhase(today)+1}</b> de la phase</span>
@@ -499,7 +537,7 @@ function renderToday(){
     <p class="hint">Astuce : notez la durée réelle et votre ressenti. C'est ce qui permet d'ajuster la semaine suivante.</p>`;
   html += `<div class="card hero">
     <div class="meta">${today===realToday?'Séance du jour':'Séance du ' + fr(today)}</div>
-    ${s.trip ? '<div class="meta" style="color:#4ade80">Voyage · sans vélo</div>' : ''}
+    ${s.trip ? '<div class="meta" style="color:#15803d">Voyage · sans vélo</div>' : ''}
     <div class="big">${s.t}</div>
     ${s.d && !s.rest ? `<div class="desc">${s.d}</div>` : ''}
     ${s.rest ? '<p class="hint" style="margin-top:10px">Aucune séance aujourd\'hui : c\'est voulu, on encaisse le travail de la veille.</p>' : heroBody}
@@ -533,6 +571,21 @@ function renderToday(){
       <p class="hint">${foodTip(s)}</p>
     </div>`;
   }
+  if(parse(today).getDay() === 0){
+    const ws = state.weights.filter(w=>w.d!==today).sort((a,b)=> a.d < b.d ? -1 : 1);
+    const cur = state.weights.find(w=>w.d===today);
+    const prev = ws[ws.length-1];
+    const diff = cur && prev ? (cur.w - prev.w) : null;
+    html += `<div class="card"><h3>Pesée du dimanche</h3>
+      ${cur ? `<div class="kv"><span><b>${cur.w} kg</b></span>${diff!==null?`<span class="${diff>0?'up':'down'}">${diff>0?'+':''}${diff.toFixed(1)} kg depuis le ${fr(prev.d)}</span>`:''}<span>reste <b>${(cur.w-93).toFixed(1)} kg</b> pour 93</span></div>` : ''}
+      <div id="s-wrow">
+        <input type="text" inputmode="decimal" id="s-w" placeholder="${cur?cur.w:'Poids en kg, ex. 112,4'}" style="max-width:180px">
+        <button class="btn" id="s-wsave">Enregistrer</button>
+      </div>
+      ${state.weights.length ? '<canvas id="s-chart" width="620" height="130" style="width:100%;height:130px;margin-top:10px"></canvas>' : ''}
+      <p class="hint">Le dimanche matin, à jeun. Un chiffre par semaine suffit, c'est la tendance sur trois semaines qui compte, pas le chiffre du jour.</p>
+    </div>`;
+  }
   document.getElementById('today').innerHTML = html;
 
   document.querySelectorAll('#today [data-nav]').forEach(b => b.onclick = () => {
@@ -559,7 +612,8 @@ function renderToday(){
     if(state.reasons[today] === id) delete state.reasons[today]; else state.reasons[today] = id;
     save(); renderToday(); renderWeek();
   });
-  document.getElementById('note').oninput = e => { state.notes[today] = e.target.value; save(); };
+  const noteEl = document.getElementById('note');
+  if(noteEl) noteEl.oninput = e => { state.notes[today] = e.target.value; save(); };
 
   document.querySelectorAll('#today [data-meal]').forEach(b => b.onclick = () => {
     const i = b.dataset.meal, v = b.dataset.mv;
@@ -568,6 +622,15 @@ function renderToday(){
     if(cur === v) delete fd.meals[i]; else fd.meals[i] = v;
     save(); renderToday();
   });
+  if(document.getElementById('s-chart')) drawSundayChart();
+  const sw = document.getElementById('s-wsave');
+  if(sw) sw.onclick = () => {
+    const v = parseFloat((document.getElementById('s-w').value||'').replace(',','.'));
+    if(!v || v<40 || v>250) return;
+    state.weights = state.weights.filter(x=>x.d!==today);
+    state.weights.push({d:today, w:v});
+    save(); renderToday(); renderWeights();
+  };
   document.querySelectorAll('#today [data-alc]').forEach(b => b.onclick = () => {
     const fd = state.food[today] || (state.food[today] = {meals:{}, alc:0});
     fd.alc = Math.max(0, Math.min(20, (fd.alc||0) + Number(b.dataset.alc)));
@@ -597,8 +660,8 @@ function ringHtml(){
   return `<div class="ringrow">
     <div class="ring">
       <svg width="84" height="84" viewBox="0 0 84 84">
-        <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/>
-        <circle cx="42" cy="42" r="34" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#e6ecf6" stroke-width="7"/>
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#2f6fed" stroke-width="7" stroke-linecap="round"
           stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
       </svg>
       <div class="val"><b>${done}/${total}</b><small>semaine</small></div>
@@ -611,8 +674,8 @@ function foodTip(s){
   if(s.race) return 'Jour de course : petit-déjeuner 3 h avant, glucides faciles à digérer, 1 bidon par heure, une barre ou une gelée toutes les 45 min. Rien de nouveau le jour J.';
   if(s.rest) return 'Jour de repos : protéines à chaque repas, beaucoup de légumes, pas de féculents le soir si vous n\'avez pas faim.';
   if(s.trip) return 'Période sans vélo : gardez les protéines à chaque repas et les légumes, réduisez un peu les féculents les jours sans séance. Objectif : ne rien perdre du foncier, sans culpabiliser.';
-  if(/Sortie longue|Sortie montagne|Col ou sortie/.test(s.t)) return 'Veille de sortie longue : féculents au dîner, petit-déjeuner complet, puis 60 g de glucides par heure pendant l\'effort.';
-  if(/seuil|PMA|force|fractionné|intervalles/i.test(s.t)) return 'Séance intense : une collation glucides et protéines dans l\'heure qui suit, et 30 g de protéines au repas suivant.';
+  if(/Sortie longue|Sortie montagne|Col ou sortie/.test(s.t)) return 'Veille de sortie longue : féculents au dîner, petit-déjeuner complet. Sur le vélo, 60 g de glucides par heure dès la première heure, soit 400 à 500 kcal en plus du menu les jours de 4 h et plus.';
+  if(/seuil|PMA|force|fractionné|intervalles/i.test(s.t)) return 'Séance intense : 30 g de protéines au repas suivant, sans collation. Si la faim arrive avant le dîner, avancez le dîner plutôt que d\'ajouter un en-cas.';
   return 'Journée classique : assiette méditerranéenne, une source de protéines de la taille de la paume, légumes à volonté, huile d\'olive.';
 }
 
@@ -699,7 +762,7 @@ function renderWeights(){
   const first = list[0];
   const start = 113;
   const target = 93;
-  let stats = `Départ 113 kg · objectif 93 kg`;
+  let stats = `Départ 113 kg · objectif 93 kg (−20 kg)`;
   if(last){
     const lost = (start - last.w).toFixed(1);
     stats += ` · actuel ${last.w} kg (${lost} kg perdus) · reste ${(last.w-target).toFixed(1)} kg`;
@@ -715,8 +778,52 @@ function renderWeights(){
 
   drawChart(list);
 }
+function drawSundayChart(){
+  const c = document.getElementById('s-chart');
+  if(!c) return;
+  const ctx = c.getContext && c.getContext('2d');
+  if(!ctx) return;
+  const pts = state.weights.slice().sort((a,b)=> a.d < b.d ? -1 : 1).slice(-12);
+  const W = c.width, H = c.height, padL = 30, padR = 12, padT = 12, padB = 18;
+  ctx.clearRect(0,0,W,H);
+  const target = 93;
+  let lo = Math.min(target, ...pts.map(p=>p.w)) - 1;
+  let hi = Math.max(target, ...pts.map(p=>p.w)) + 1;
+  if(hi - lo < 3){ hi = lo + 3; }
+  const x = i => padL + (pts.length<=1 ? (W-padL-padR)/2 : i*(W-padL-padR)/(pts.length-1));
+  const y = w => H - padB - (w-lo)*(H-padT-padB)/(hi-lo);
+  // grille
+  ctx.strokeStyle = '#e6ecf6'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, y(target)); ctx.lineTo(W-padR, y(target)); ctx.stroke();
+  // objectif
+  ctx.strokeStyle = '#15803d'; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(padL, y(target)); ctx.lineTo(W-padR, y(target)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#15803d'; ctx.font = '10px sans-serif';
+  ctx.fillText('93', 6, y(target)+3.5);
+  // courbe
+  if(pts.length){
+    ctx.strokeStyle = '#2f6fed'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((p,i)=> i ? ctx.lineTo(x(i), y(p.w)) : ctx.moveTo(x(i), y(p.w)));
+    ctx.stroke();
+    pts.forEach((p,i)=>{ ctx.fillStyle = '#2f6fed'; ctx.beginPath(); ctx.arc(x(i), y(p.w), 3, 0, 7); ctx.fill(); });
+    // dernière valeur
+    const last = pts[pts.length-1];
+    ctx.fillStyle = '#0d1728'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(last.w + ' kg', Math.min(x(pts.length-1)+6, W-46), y(last.w)-8);
+    const dd = d => d.slice(8,10) + '/' + d.slice(5,7);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+    ctx.fillText(dd(pts[0].d), padL, H-4);
+    const lab = dd(last.d);
+    ctx.fillText(lab, W-padR-ctx.measureText(lab).width, H-4);
+  }
+}
 function drawChart(list){
-  const c = document.getElementById('chart'), ctx = c.getContext('2d');
+  const c = document.getElementById('chart');
+  if(!c) return;
+  const ctx = c.getContext && c.getContext('2d');
+  if(!ctx) return;
   const W = c.width, H = c.height, pad = 34;
   ctx.clearRect(0,0,W,H);
   const target = 93;
@@ -730,15 +837,15 @@ function drawChart(list){
     ctx.beginPath(); ctx.moveTo(pad,y(v)); ctx.lineTo(W-pad,y(v)); ctx.stroke();
     ctx.fillStyle = '#6b7c8f'; ctx.font = '11px sans-serif'; ctx.fillText(v+' kg', 2, y(v)+4);
   });
-  ctx.strokeStyle = '#4ade80'; ctx.setLineDash([6,6]); ctx.beginPath();
+  ctx.strokeStyle = '#15803d'; ctx.setLineDash([6,6]); ctx.beginPath();
   ctx.moveTo(pad,y(target)); ctx.lineTo(W-pad,y(target)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#4ade80'; ctx.font = '11px sans-serif'; ctx.fillText('objectif 93', W-pad-70, y(target)-6);
+  ctx.fillStyle = '#15803d'; ctx.font = '11px sans-serif'; ctx.fillText('objectif 93', W-pad-70, y(target)-6);
 
   if(pts.length){
-    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.beginPath();
+    ctx.strokeStyle = '#2f6fed'; ctx.lineWidth = 2.5; ctx.beginPath();
     pts.forEach((p,i)=> i?ctx.lineTo(x(i),y(p.w)):ctx.moveTo(x(i),y(p.w)));
     ctx.stroke();
-    pts.forEach((p,i)=>{ ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(x(i),y(p.w),3.5,0,7); ctx.fill(); });
+    pts.forEach((p,i)=>{ ctx.fillStyle = '#2f6fed'; ctx.beginPath(); ctx.arc(x(i),y(p.w),3.5,0,7); ctx.fill(); });
   }
 }
 
@@ -773,8 +880,8 @@ function renderFood(){
   </div>
   <div class="card"><h3>Les jours de la semaine</h3>
     <ul>
-      <li><b>Lundi, vendredi :</b> séances courtes, assiette normale, pas de collation nécessaire.</li>
-      <li><b>Mardi, jeudi :</b> séance intense, ajoutez une collation (fruit + yaourt grec) et 30 g de protéines au repas suivant.</li>
+      <li><b>Lundi, vendredi :</b> séances courtes, assiette normale.</li>
+      <li><b>Mardi, jeudi :</b> repos, journée plus légère en féculents, protéines maintenues à chaque repas.</li>
       <li><b>Mercredi :</b> 66 km, jour le plus dépensier. Féculents midi et soir, hydratation sérieuse.</li>
       <li><b>Samedi :</b> sortie longue, féculents la veille au soir, 60 g de glucides par heure pendant l'effort, récupération protéinée dans l'heure.</li>
       <li><b>Dimanche :</b> pesée à jeun, puis petit-déjeuner normal. Journée plus légère en glucides si les jambes sont lourdes.</li>
