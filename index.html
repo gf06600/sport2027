@@ -87,6 +87,12 @@
   .motifs button{font:inherit;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;
     border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:.15s}
   .motifs button.on{background:rgba(245,183,61,.15);border-color:rgba(245,183,61,.45);color:#f8cd7a}
+  .mstate{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .mstate small{color:#9fb0bb;font-size:12px;margin-right:2px}
+  .mstate button{font:inherit;font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#c7d2d9;cursor:pointer}
+  .mstate button.on-yes{background:rgba(74,222,128,.18);border-color:rgba(74,222,128,.45);color:#86efac}
+  .mstate button.on-part{background:rgba(245,183,61,.16);border-color:rgba(245,183,61,.45);color:#f8cd7a}
+  .mstate button.on-no{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.42);color:#fca5a5}
 
   textarea,input[type=text],input[type=number],input[type=date]{
     width:100%;font:inherit;font-size:14px;background:rgba(0,0,0,.32);color:var(--text);
@@ -149,6 +155,36 @@
     .big{font-size:19px}
     .card{padding:16px;border-radius:18px}
   }
+
+  /* navigation jour par jour */
+  .daynav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .daynav button{flex:0 0 auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e8eef2;font:inherit;font-size:15px;padding:11px 14px;border-radius:14px;cursor:pointer;min-width:46px}
+  .daynav button:active{transform:scale(.97)}
+  .daynav .lbl{flex:1;text-align:center;font-size:13px;color:#9fb0bb;line-height:1.3}
+  .daynav .lbl b{display:block;color:#e8eef2;font-size:15px}
+  .daynav .back{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.35);color:#4ade80;font-size:13px;padding:8px 12px;min-width:0}
+
+  .alc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+  .alc small{display:block;color:#9fb0bb;font-size:12px;margin-top:3px;line-height:1.35}
+  .alc-ctl{display:flex;align-items:center;gap:10px}
+  .alc-ctl button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#e8eef2;font:inherit;font-size:18px;line-height:1;width:38px;height:38px;border-radius:12px;cursor:pointer}
+  .alc-ctl b{min-width:22px;text-align:center;font-size:18px}
+
+.cuts{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.cuts summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.cutkeys{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cutkeys>div{flex:1 1 40%;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
+.cutkeys b{display:block;font-size:16px}
+.cutkeys small{color:#9aa4b2;font-size:11px}
+.cuttab{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.cuttab th{text-align:left;color:#9aa4b2;font-weight:600;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.cuttab td{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.cuttab td:last-child{text-align:right}
+
+.opts{margin-top:6px}
+.opts .check{margin-top:4px}
+.wopts{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.wc{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -173,9 +209,11 @@
 <section id="week"></section>
 <section id="weights">
   <div class="card">
-    <h3>Pesée du dimanche</h3>
+    <h3>Pesée</h3>
+    <input type="date" id="w-date">
     <input type="number" id="w-input" step="0.1" min="60" max="200" placeholder="Poids en kg, ex. 112,4">
     <div class="row"><button class="act primary" id="w-save">Enregistrer la pesée</button></div>
+    <p class="hint">La date permet de rattraper une pesée ancienne : choisissez le dimanche concerné, entrez le poids, enregistrez.</p>
     <div id="w-stats" class="hint"></div>
     <canvas id="chart" width="700" height="260"></canvas>
     <div id="w-list" style="margin-top:12px"></div>
@@ -185,6 +223,7 @@
     <div class="row">
       <button class="act" id="exp">Exporter mes données</button>
       <button class="act" id="imp">Importer un fichier</button>
+      <button class="act" id="restore" style="display:none">Restaurer la version précédente</button>
       <input type="file" id="file" accept="application/json" style="display:none">
     </div>
     <p class="hint">Sur iPhone, Safari peut oublier les données des fichiers locaux. Exportez de temps en temps, puis réimportez sur l'autre appareil.</p>
@@ -196,14 +235,14 @@
 <script>
 /* ---------- Événements (dates 2027 ; Cols Connectés calés sur 2026, à confirmer) ---------- */
 const DEFAULT_EVENTS = [
-  {id:'pnc', name:'Paris-Nice Challenge', date:'2027-03-13', detail:'Nice · 80 à 157 km selon la distance choisie', tag:'race'},
+  {id:'pnc', name:'Paris-Nice Challenge', date:'2027-03-13', detail:'Nice · 155,9 km et 3 560 m de dénivelé (tracé 2026)', tag:'race'},
   {id:'madone', name:'Col de la Madone', date:'2027-04-04', detail:'Cols Connectés · 12,3 km · 850 m D+', tag:'col'},
   {id:'turini', name:'Col de Turini', date:'2027-05-15', detail:'Cols Connectés · 24,1 km · 1 250 m D+', tag:'col'},
   {id:'ardechoise', name:"L'Ardéchoise 230", date:'2027-06-12', detail:'230 km · environ 3 800 à 4 600 m D+', tag:'race'},
   {id:'valberg', name:'Col de Valberg', date:'2027-06-13', detail:'Cols Connectés · 12 km · 864 m D+', tag:'col'},
   {id:'cayolle', name:'Col de la Cayolle', date:'2027-07-03', detail:'Cols Connectés · à confirmer', tag:'col'},
   {id:'greolieres', name:'Col de Gréolières', date:'2027-07-24', detail:'Cols Connectés · à confirmer', tag:'col'},
-  {id:'swimrun', name:"Swimrun Côte d'Azur · format M", date:'2027-10-17', detail:'Beaulieu-sur-Mer · 17 km : 13,7 km de course et 3,4 km de nage · départ 8h45', tag:'race'}
+  {id:'swimrun', name:"Swimrun Côte d'Azur · format M", date:'2027-10-24', detail:'Beaulieu-sur-Mer · 13,7 km de course et 3,4 km de nage · minimums : 7 km/h (8\'34/km) et 3\'00/100 m · départ 8h45', tag:'race'}
 ];
 
 /* ---------- Phases ---------- */
@@ -213,69 +252,92 @@ const PHASES = [
   {id:'cols1', from:'2027-04-01', to:'2027-05-31', name:'Cols, bloc 1'},
   {id:'cols2', from:'2027-06-01', to:'2027-07-31', name:'Cols, bloc 2'},
   {id:'aout', from:'2027-08-01', to:'2027-08-31', name:'Grosses ascensions'},
-  {id:'swim', from:'2027-09-01', to:'2027-10-17', name:'Bloc swimrun'},
+  {id:'swim', from:'2027-09-01', to:'2027-10-24', name:'Bloc swimrun'},
   {id:'fin', from:'2027-10-18', to:'2027-12-31', name:'Récupération'}
 ];
+
+/* ---------- Période sans vélo : voyage du 19/12/2026 au 02/01/2027 ---------- */
+const TRIP = {
+  from:'2026-12-19', to:'2027-01-02',
+  rest:['2026-12-19','2027-01-02'],
+  overrides:{
+    '2026-12-26':{t:'Course à pied', d:'45 à 50 min souple, terrain plat, RPE 5. La plus longue course de la période, sans chercher la vitesse.'}
+  },
+  label:'Voyage · sans vélo',
+  days:{
+    1:{t:'Natation', d:'40 min de nage souple, travail technique, sans chercher le chrono'},
+    2:{t:'Course à pied légère', d:'30 min très souple, terrain plat, RPE 4, on reste facile'},
+    3:{t:'Marche', d:'75 min de marche rapide, ou 40 min de natation si la piscine est ouverte'},
+    4:{t:'Natation', d:'40 min de nage endurance, dont 6 × 2 min soutenues'},
+    5:{t:'Course à pied + gainage', d:'25 à 30 min souple, puis 10 min de gainage'},
+    6:{t:'Marche longue', d:'90 min de marche, ou 45 min de natation si l\'eau est accessible'},
+    0:{t:'Natation + marche', d:'30 à 40 min de nage, puis 40 min de marche'}
+  }
+};
+function inTrip(dateStr){ return dateStr >= TRIP.from && dateStr <= TRIP.to; }
 
 /* gabarits : 1=lundi … 0=dimanche. t = titre, d = détail, r = RPE, m = minutes */
 const TPL = {
   reprise:{
     1:{t:'Vélo d\'appartement · souplesse', d:'45 min, vélocité 90-100 tr/min, reste en aisance respiratoire', r:4},
-    2:{t:'Vélo d\'appartement · intervalles courts', d:'50 min dont 6 × (1 min fort / 2 min souple)', r:6},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
     3:{t:'Trajet travail à vélo', d:'66 km aller-retour, allure endurance, cadence régulière', r:5},
-    4:{t:'Vélo d\'appartement · endurance', d:'50 min à RPE 5, puis 15 min de marche', r:5},
-    5:{t:'Récupération', d:'40 min très souple + 10 min de gainage', r:3},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Vélo d\'appartement · endurance', d:'45 min à RPE 5, puis 10 min de marche', r:4},
     6:{t:'Vélo extérieur', d:'2 h à 2 h 30, vallonné, sans forcer dans les bosses', r:5},
-    0:{t:'Marche ou natation', d:'60 min de marche rapide, ou 30 min de nage', r:4},
+    0:{t:'Vélo ou natation', d:'2 h de vélo souple, ou 30 min de nage', r:4, o:['Vélo 2 h','Natation 30 min']},
   },
   force:{
     1:{t:'Vélo d\'appartement · force', d:'60 min dont 5 × 5 min en danseuse à 60 tr/min', r:7},
-    2:{t:'Vélo d\'appartement · seuil', d:'60 min dont 3 × 8 min à RPE 7-8, 4 min de récup', r:8},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
     3:{t:'Trajet travail · avec tempo', d:'66 km avec 2 × 10 min à allure soutenue sur le retour', r:6},
-    4:{t:'Vélo d\'appartement · endurance', d:'55 min à RPE 5 + gainage 10 min', r:5},
-    5:{t:'Récupération', d:'40 min souple, jambes légères', r:3},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Vélo d\'appartement · endurance', d:'50 min à RPE 5 + gainage 10 min', r:5},
     6:{t:'Vélo extérieur · côtes', d:'3 h avec 3 montées de 8 à 12 min à RPE 7', r:7},
-    0:{t:'Natation + marche', d:'40 min de nage technique, puis 30 min de marche', r:4},
+    0:{t:'Vélo ou natation', d:'2 h de vélo souple, ou 40 min de nage technique', r:4, o:['Vélo 2 h','Natation 40 min']},
   },
   cols1:{
     1:{t:'Vélo d\'appartement · vélocité', d:'60 min, sprints de 20 s toutes les 5 min', r:6},
-    2:{t:'Vélo d\'appartement · PMA', d:'60 min dont 5 × 3 min fort, 3 min souple', r:8},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
     3:{t:'Trajet travail à vélo', d:'66 km, endurance, une bosse en tempo', r:6},
-    4:{t:'Vélo d\'appartement · endurance', d:'60 min à RPE 5', r:5},
-    5:{t:'Récupération', d:'40 min souple + étirements', r:3},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Vélo d\'appartement · endurance', d:'50 min à RPE 5, jambes souples', r:4},
     6:{t:'Sortie montagne', d:'3 h 30 à 4 h 30, 1 000 à 1 500 m D+, gestion régulière', r:7},
-    0:{t:'Natation ou vélo souple', d:'40 min de nage, ou 1 h 30 de vélo facile', r:4},
+    0:{t:'Vélo ou natation', d:'2 h 30 de vélo souple, ou 40 min de nage', r:4, o:['Vélo 2 h 30','Natation 40 min']},
   },
   cols2:{
-    1:{t:'Vélo d\'appartement · souplesse', d:'60 min, cadence 95-105 tr/min', r:5},
-    2:{t:'Vélo d\'appartement · seuil long', d:'60 min dont 2 × 12 min à RPE 7-8', r:8},
+    1:{t:'Vélo d\'appartement · seuil long', d:'60 min dont 2 × 12 min à RPE 7-8', r:8},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
     3:{t:'Trajet travail à vélo', d:'66 km, endurance', r:6},
-    4:{t:'Récupération active', d:'45 min très souple', r:3},
-    5:{t:'Activation', d:'30 min avec 3 × 1 min à RPE 8', r:6},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Vélo d\'appartement · souplesse', d:'45 min, cadence 95-105 tr/min, jambes légères', r:4},
     6:{t:'Sortie longue', d:'4 h à 5 h, 1 500 à 2 500 m D+, ravitaillement testé', r:7},
-    0:{t:'Natation ou marche', d:'40 min de nage, ou 60 min de marche', r:4},
+    0:{t:'Vélo ou natation', d:'2 h 30 de vélo souple, ou 40 min de nage', r:4, o:['Vélo 2 h 30','Natation 40 min']},
   },
   aout:{
-    1:{t:'Vélo d\'appartement · souplesse', d:'60 min, jambes légères', r:4},
-    2:{t:'Vélo d\'appartement · côtes simulées', d:'60 min dont 4 × 6 min en force', r:7},
+    1:{t:'Vélo d\'appartement · côtes simulées', d:'60 min dont 4 × 6 min en force', r:7},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
     3:{t:'Trajet travail à vélo', d:'66 km, avec la chaleur : partez tôt, buvez', r:6},
-    4:{t:'Vélo d\'appartement · endurance', d:'60 min à RPE 5', r:5},
-    5:{t:'Récupération', d:'30 min souple', r:3},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Vélo d\'appartement · endurance', d:'50 min à RPE 5', r:4},
     6:{t:'Col ou sortie longue', d:'4 h à 5 h 30, un gros col, gestion de l\'effort', r:7},
-    0:{t:'Natation ou marche', d:'40 min de nage en mer, ou marche 60 min', r:4},
+    0:{t:'Vélo ou natation', d:'3 h de vélo souple, ou 40 min de nage en mer', r:4, o:['Vélo 3 h','Natation 40 min']},
   },
   swim:{
-    1:{t:'Course à pied · endurance', d:'40 min souple en terrain varié, puis 15 min de gainage', r:4},
-    2:{t:'Course à pied · fractionné', d:'45 min dont 8 × 2 min à RPE 7, 1 min de récup', r:7},
-    3:{t:'Trajet travail ou vélo souple', d:'66 km si les jambes vont bien, sinon 45 min souple', r:5},
-    4:{t:'Natation · seuil', d:'40 min de nage avec 6 × 3 min soutenues, sorties d\'eau travaillées', r:7},
-    5:{t:'Récupération', d:'30 min souple + mobilité chevilles et épaules', r:3},
-    6:{t:'Brick nage-course', d:'1 h 15 : 3 blocs de 200 à 300 m de nage puis 1,5 km de course, avec la combinaison', r:7},
-    0:{t:'Swimrun format M', d:'1 h 30 à 1 h 45 : alternance nage et course, transitions chronométrées', r:7},
+    1:{t:'Course à pied · endurance', d:'40 min souple en terrain varié, allure 8\'00 à 8\'20/km (le minimum du swimrun est 8\'34, on garde de la marge), puis 15 min de gainage', r:4},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
+    3:{t:'Trajet travail ou vélo souple', d:'66 km si les jambes vont bien, sinon 45 min souple', r:5, o:['Trajet 66 km','Vélo souple 45 min']},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Natation · seuil', d:'40 min avec 6 × 100 m en 2\'45 à 2\'55 (le minimum du swimrun est 3\'00/100 m), récup 30 s, sorties d\'eau travaillées', r:7},
+    6:{t:'Brick nage-course', d:'1 h 15 : 3 blocs de 200 à 300 m de nage à 2\'50/100 m puis 1,5 km de course à 8\'20/km, avec la combinaison', r:7},
+    0:{t:'Swimrun format M', d:'1 h 30 à 1 h 45 : alternance nage et course, nage tenue à 2\'55/100 m, course à 8\'20/km, transitions chronométrées', r:7},
   },
   fin:{
-    2:{t:'Activité libre', d:'45 min, ce qui vous fait plaisir', r:3},
-    4:{t:'Activité libre', d:'45 min, marche ou vélo souple', r:3},
+    1:{t:'Activité libre', d:'45 min, ce qui vous fait plaisir', r:3},
+    2:{t:'Jour de repos', d:'', r:0, rest:true},
+    3:{t:'Marche', d:'45 min tranquille', r:3},
+    4:{t:'Jour de repos', d:'', r:0, rest:true},
+    5:{t:'Activité libre', d:'45 min, marche ou vélo souple', r:3},
     6:{t:'Marche', d:'60 min, entretien tranquille', r:3},
     0:{t:'Repos ou natation', d:'30 min de nage facile si l\'envie est là', r:2},
   },
@@ -292,7 +354,9 @@ const MOTIFS = [
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 
 const STORE = 'prepa2027.v1';
+const STORE_BAK = 'prepa2027.v1.bak';
 let state = load();
+let viewDate = null;   /* jour affiché dans l'onglet Aujourd'hui, null = aujourd'hui */
 function load(){
   try{ const raw = localStorage.getItem(STORE); if(raw) return normalize(JSON.parse(raw)); }catch(e){}
   return normalize({});
@@ -300,13 +364,22 @@ function load(){
 function normalize(s){
   s = s || {};
   s.done = s.done || {};
+  s.multi = s.multi || {};
   s.notes = s.notes || {};
   s.weights = s.weights || [];
   s.reasons = s.reasons || {};
+  s.food = s.food || {};
   s.events = s.events || DEFAULT_EVENTS.slice();
   return s;
 }
-function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+function save(){
+  try{
+    const prev = localStorage.getItem(STORE);
+    const next = JSON.stringify(state);
+    if(prev && prev !== next) localStorage.setItem(STORE_BAK, prev);
+    localStorage.setItem(STORE, next);
+  }catch(e){}
+}
 
 const iso = d => d.toISOString().slice(0,10);
 const parse = s => new Date(s + 'T12:00:00');
@@ -335,9 +408,20 @@ function sessionFor(dateStr){
   const w = weekIndexInPhase(dateStr);
   const light = (w % 4 === 3);
   if(ev) return {t:'Épreuve : ' + ev.name, d:ev.detail, r:9, race:true, phase:p.name, light:false, ev};
+  if(inTrip(dateStr)){
+    if(TRIP.rest.includes(dateStr)){
+      return {t:'Repos', d:'Journée en voiture, aucune séance programmée. On reprend le lendemain.', r:0, rest:true, phase:p.name, light:false, ev:null, trip:true};
+    }
+    const ov = TRIP.overrides[dateStr];
+    const tb = ov || TRIP.days[wd] || {t:'Marche', d:'45 min de marche tranquille'};
+    const d = tb.d.charAt(0).toLowerCase() + tb.d.slice(1);
+    return ov
+      ? {t:tb.t, d:d, r:5, phase:p.name, light:false, ev:null, trip:true}
+      : {t:'Sans séance · ' + tb.t, d:'Option si vous en avez envie, aucune obligation : ' + d, r:3, phase:p.name, light:false, ev:null, trip:true};
+  }
   let base = TPL[p.id] ? TPL[p.id][wd] : null;
   if(!base) return {t:'Repos', d:'Journée sans entraînement programmé', r:0, rest:true, phase:p.name, light:false, ev:null};
-  let s = {t:base.t, d:base.d, r:base.r, phase:p.name, light, ev};
+  let s = {t:base.t, d:base.d, r:base.r, rest:!!base.rest, o:base.o||null, phase:p.name, light, ev};
   if(light && !s.rest){
     s.t = s.t + ' · semaine allégée';
     s.d = s.d + '. On réduit de 40 % : c\'est la semaine où l\'on encaisse.';
@@ -371,7 +455,9 @@ function daysTo(dateStr){
 }
 
 function renderToday(){
-  const today = iso(new Date());
+  const realToday = iso(new Date());
+  if(!viewDate) viewDate = realToday;
+  const today = viewDate;
   const s = sessionFor(today);
   const ev = nextEvent();
   const p = phaseOf(today);
@@ -379,7 +465,13 @@ function renderToday(){
   if(dEl) dEl.textContent = fr(today);
   const cEl = document.getElementById('phase-chip');
   if(cEl) cEl.textContent = p.name;
-  let html = '';
+  const shift = n => { const d = parse(today); d.setDate(d.getDate()+n); viewDate = iso(d); renderToday(); renderWeek(); };
+  let html = `<div class="daynav">
+    <button data-nav="-1" aria-label="Jour précédent">‹</button>
+    <div class="lbl"><b>${fr(today)}</b></div>
+    <button data-nav="1" aria-label="Jour suivant">›</button>
+    ${today===realToday?'':'<button class="back" data-nav="0">Aujourd’hui</button>'}${''}
+  </div>`;
   if(ev){
     const j = daysTo(ev.date);
     html += `<div class="card"><div class="meta">Prochain objectif</div>
@@ -387,52 +479,104 @@ function renderToday(){
       <div class="desc">${fr(ev.date)} · dans ${j} jour${j>1?'s':''}</div>
       <div class="kv"><span><b>${ev.detail}</b></span></div></div>`;
   }
-  html += `<div class="card hero">
-    <div class="meta">Séance du jour</div>
-    <div class="big">${s.t}</div>
-    <div class="desc">${s.d}</div>
-    <div class="kv">
+  const heroBody = s.rest ? '' : `<div class="kv">
       ${s.r ? `<span>Intensité <b>${s.r}/10</b></span>` : ''}
       <span>Semaine <b>${weekIndexInPhase(today)+1}</b> de la phase</span>
       ${s.light ? '<span>Allégée</span>' : ''}
     </div>
     ${ringHtml()}
-    <label class="check"><input type="checkbox" id="tick" ${state.done[today]?'checked':''}> Séance réalisée</label>
-    <div id="motif-box" style="${state.done[today]||s.rest?'display:none':''}">
+    ${s.o ? `<div class="opts">
+      <p class="hint" style="margin:0 0 6px">Deux possibilités ce jour-là. Cochez ce que vous avez fait, l'une, l'autre, ou les deux.</p>
+      ${s.o.map((label,i)=>`<label class="check"><input type="checkbox" data-o="${i}" ${multiFor(today)[i]?'checked':''}> ${label}</label>`).join('')}
+    </div>` : `<label class="check"><input type="checkbox" id="tick" ${state.done[today]?'checked':''}> Séance réalisée</label>`}
+    <div id="motif-box" style="${doneFor(today)?'display:none':''}">
       <p class="hint" style="margin-top:12px">Pas faite ? Dites pourquoi : ça sert à ajuster la semaine suivante.</p>
       <div class="motifs" id="motifs">
         ${MOTIFS.map(m=>`<button data-m="${m.id}" class="${state.reasons[today]===m.id?'on':''}">${m.label}</button>`).join('')}
       </div>
     </div>
     <textarea id="note" placeholder="Sensations, météo, ce que vous avez tenu ou pas…">${state.notes[today]||''}</textarea>
-    <p class="hint">Astuce : notez la durée réelle et votre ressenti. C'est ce qui permet d'ajuster la semaine suivante.</p>
+    <p class="hint">Astuce : notez la durée réelle et votre ressenti. C'est ce qui permet d'ajuster la semaine suivante.</p>`;
+  html += `<div class="card hero">
+    <div class="meta">${today===realToday?'Séance du jour':'Séance du ' + fr(today)}</div>
+    ${s.trip ? '<div class="meta" style="color:#4ade80">Voyage · sans vélo</div>' : ''}
+    <div class="big">${s.t}</div>
+    ${s.d && !s.rest ? `<div class="desc">${s.d}</div>` : ''}
+    ${s.rest ? '<p class="hint" style="margin-top:10px">Aucune séance aujourd\'hui : c\'est voulu, on encaisse le travail de la veille.</p>' : heroBody}
   </div>`;
-  const n = NUTRI[DAYS[new Date().getDay()]];
+  const n = NUTRI[DAYS[parse(today).getDay()]];
   if(n){
+    const fd = state.food[today] || (state.food[today] = {meals:{}, alc:0});
+    const val = i => { const v = fd.meals[i]; return v === true ? 'yes' : (v || ''); };
+    const doneMeals = n.repas.filter((r,i)=>val(i)==='yes').length;
+    const partMeals = n.repas.filter((r,i)=>val(i)==='part').length;
     html += `<div class="card"><h3>Nutrition du jour · ${n.total} kcal</h3>
-      ${n.repas.map(r=>`<div class="meal">
+      <p class="hint" style="margin:-6px 0 12px">Respectés : <b>${doneMeals}/${n.repas.length}</b>${partMeals?` · partiels : <b>${partMeals}</b>`:''}. Cliquez une seconde fois pour annuler.</p>
+      ${n.repas.map((r,i)=>`<div class="meal">
         <div class="mh"><b>${r.nom}</b><span>${r.kcal} kcal</span></div>
         ${r.desc?`<div class="why">${r.desc}</div>`:''}
-        <ul>${r.items.map(i=>`<li>${i.n} : <b>${i.g} g</b> <span class="k">· ${i.kcal} kcal</span></li>`).join('')}</ul>
+        <ul>${r.items.map(it=>`<li>${it.n} : <b>${it.g} g</b> <span class="k">· ${it.kcal} kcal</span></li>`).join('')}</ul>
+        <div class="mstate" data-mealrow="${i}">
+          <button data-meal="${i}" data-mv="yes" class="${val(i)==='yes'?'on-yes':''}">Respecté</button>
+          <button data-meal="${i}" data-mv="part" class="${val(i)==='part'?'on-part':''}">Partiellement</button>
+          <button data-meal="${i}" data-mv="no" class="${val(i)==='no'?'on-no':''}">Non respecté</button>
+        </div>
       </div>`).join('')}
+      <div class="alc">
+        <div><b>Verres d'alcool</b><small>Repère méditerranéen : 0 à 2 verres, et jamais tous les jours.</small></div>
+        <div class="alc-ctl">
+          <button data-alc="-1" aria-label="Un verre de moins">−</button>
+          <b id="alc-val">${fd.alc||0}</b>
+          <button data-alc="1" aria-label="Un verre de plus">+</button>
+        </div>
+      </div>
       <p class="hint">${foodTip(s)}</p>
     </div>`;
   }
   document.getElementById('today').innerHTML = html;
 
-  document.getElementById('tick').onchange = e => {
+  document.querySelectorAll('#today [data-nav]').forEach(b => b.onclick = () => {
+    const v = Number(b.dataset.nav);
+    if(v === 0){ viewDate = iso(new Date()); renderToday(); renderWeek(); }
+    else shift(v);
+  });
+
+  const tk = document.getElementById('tick');
+  if(tk) tk.onchange = e => {
     if(e.target.checked){ state.done[today] = true; delete state.reasons[today]; }
     else delete state.done[today];
     save(); renderToday(); renderWeek();
   };
+  document.querySelectorAll('#today [data-o]').forEach(c => c.onchange = e => {
+    const i = Number(e.target.dataset.o);
+    const arr = state.multi[today] || (state.multi[today] = []);
+    arr[i] = e.target.checked;
+    if(arr.some(Boolean)) delete state.reasons[today];
+    save(); renderToday(); renderWeek();
+  });
   document.querySelectorAll('#motifs button').forEach(b => b.onclick = () => {
     const id = b.dataset.m;
     if(state.reasons[today] === id) delete state.reasons[today]; else state.reasons[today] = id;
     save(); renderToday(); renderWeek();
   });
   document.getElementById('note').oninput = e => { state.notes[today] = e.target.value; save(); };
+
+  document.querySelectorAll('#today [data-meal]').forEach(b => b.onclick = () => {
+    const i = b.dataset.meal, v = b.dataset.mv;
+    const fd = state.food[today] || (state.food[today] = {meals:{}, alc:0});
+    const cur = fd.meals[i] === true ? 'yes' : fd.meals[i];
+    if(cur === v) delete fd.meals[i]; else fd.meals[i] = v;
+    save(); renderToday();
+  });
+  document.querySelectorAll('#today [data-alc]').forEach(b => b.onclick = () => {
+    const fd = state.food[today] || (state.food[today] = {meals:{}, alc:0});
+    fd.alc = Math.max(0, Math.min(20, (fd.alc||0) + Number(b.dataset.alc)));
+    save(); renderToday();
+  });
 }
 
+function multiFor(k){ return state.multi[k] || []; }
+function doneFor(k){ return !!state.done[k] || multiFor(k).some(Boolean); }
 function weekProgress(){
   const now = new Date();
   const monday = new Date(now); const shift = (now.getDay()+6)%7; monday.setDate(now.getDate()-shift);
@@ -441,7 +585,7 @@ function weekProgress(){
     const d = new Date(monday); d.setDate(monday.getDate()+i);
     const k = iso(d); const se = sessionFor(k);
     if(!se.rest) total++;
-    if(state.done[k]) done++;
+    if(doneFor(k)) done++;
   }
   return {done, total};
 }
@@ -466,6 +610,7 @@ function ringHtml(){
 function foodTip(s){
   if(s.race) return 'Jour de course : petit-déjeuner 3 h avant, glucides faciles à digérer, 1 bidon par heure, une barre ou une gelée toutes les 45 min. Rien de nouveau le jour J.';
   if(s.rest) return 'Jour de repos : protéines à chaque repas, beaucoup de légumes, pas de féculents le soir si vous n\'avez pas faim.';
+  if(s.trip) return 'Période sans vélo : gardez les protéines à chaque repas et les légumes, réduisez un peu les féculents les jours sans séance. Objectif : ne rien perdre du foncier, sans culpabiliser.';
   if(/Sortie longue|Sortie montagne|Col ou sortie/.test(s.t)) return 'Veille de sortie longue : féculents au dîner, petit-déjeuner complet, puis 60 g de glucides par heure pendant l\'effort.';
   if(/seuil|PMA|force|fractionné|intervalles/i.test(s.t)) return 'Séance intense : une collation glucides et protéines dans l\'heure qui suit, et 30 g de protéines au repas suivant.';
   return 'Journée classique : assiette méditerranéenne, une source de protéines de la taille de la paume, légumes à volonté, huile d\'olive.';
@@ -505,8 +650,8 @@ function renderWeek(){
     const key = iso(d);
     const s = sessionFor(key);
     if(!s.rest) total++;
-    if(state.done[key]) done++;
-    const miss = (!state.done[key] && !s.rest && key <= iso(new Date()));
+    if(doneFor(key)) done++;
+    const miss = (!doneFor(key) && !s.rest && key <= iso(new Date()));
     const reason = state.reasons[key];
     html += `<div class="day ${state.done[key]?'done':''} ${key===iso(new Date())?'today':''}">
       <div class="n">${fmtShort(key)}</div>
@@ -516,7 +661,8 @@ function renderWeek(){
           ${MOTIFS.map(m=>`<option value="${m.id}" ${reason===m.id?'selected':''}>${m.label}</option>`).join('')}
         </select>` : ''}
       </div>
-      <input type="checkbox" data-k="${key}" ${state.done[key]?'checked':''}>
+      ${s.rest ? '' : (s.o ? `<div class="wopts">${s.o.map((l,i)=>`<label class="wc"><input type="checkbox" data-k="${key}" data-oi="${i}" ${multiFor(key)[i]?'checked':''}> ${l}</label>`).join('')}</div>`
+        : `<input type="checkbox" data-k="${key}" ${state.done[key]?'checked':''}>`)}
     </div>`;
   }
   html += `<p class="hint">${done} séance${done>1?'s':''} cochée${done>1?'s':''} sur ${total} prévues.</p>`;
@@ -532,8 +678,12 @@ function renderWeek(){
   html += '</div>';
   document.getElementById('week').innerHTML = html;
   document.querySelectorAll('#week input[type=checkbox]').forEach(c => c.onchange = e => {
-    const k = e.target.dataset.k;
-    if(e.target.checked){ state.done[k] = true; delete state.reasons[k]; } else delete state.done[k];
+    const k = e.target.dataset.k, oi = e.target.dataset.oi;
+    if(oi !== undefined){
+      const arr = state.multi[k] || (state.multi[k] = []);
+      arr[Number(oi)] = e.target.checked;
+      if(arr.some(Boolean)) delete state.reasons[k];
+    } else if(e.target.checked){ state.done[k] = true; delete state.reasons[k]; } else delete state.done[k];
     save(); renderWeek(); renderToday();
   });
   document.querySelectorAll('#week select[data-r]').forEach(sel => sel.onchange = e => {
@@ -634,12 +784,56 @@ function renderFood(){
 }
 
 /* ---------- épreuves ---------- */
+const TRACKS = {
+  pnc:'https://storage-aso.lequipe.fr/ASO/cycling_tim/pnc26-157km.gpx'
+};
+
+const SWIM_CUTS = [
+  ["RUN 1","Port de Beaulieu",900,"08h53"],
+  ["SWIM 1","Plage Petite Afrique",1300,"09h05"],
+  ["RUN 2","Port - Plage Fourmis",2800,"09h18"],
+  ["SWIM 2","Plage Fourmis",3220,"09h30"],
+  ["RUN 3","Delcloy",3520,"09h33"],
+  ["SWIM 3","Niven",3880,"09h44"],
+  ["RUN 4","Niven - Voile d'or",5430,"09h57"],
+  ["SWIM 4","Paloma",5880,"10h10"],
+  ["RUN 5","Tour de Ste Hospice",7980,"10h28"],
+  ["SWIM 5","Les Fosses",8250,"10h36"],
+  ["RUN 6","Sentier du Phare",10700,"10h57"],
+  ["SWIM 6","Crau de Nao",11000,"11h06"],
+  ["RUN 7","Sentier du Phare",11850,"11h14"],
+  ["SWIM 7","Plateforme",12200,"11h24"],
+  ["RUN 8","Lido",12720,"11h29"],
+  ["SWIM 8","Passable",13070,"11h39"],
+  ["RUN 9","Passable - Plage Sauvage",13570,"11h43"],
+  ["SWIM 9","Grasseuil",13870,"11h52"],
+  ["RUN 10","Grasseuil - Kerylos",14870,"12h01"],
+  ["SWIM 10","Kerylos",15370,"12h16"],
+  ["RUN 11","Kerylos - Petite Afrique",16720,"12h28"],
+  ["SWIM 11","Petite Afrique",17120,"12h40"],
+  ["RUN 12","Arrivee",17270,"12h41"]
+];
+
+function swimCutsHTML(){
+  const key = [["08h53","fin du 1er run"],["10h36","nage des Fosses"],["10h57","sortie du sentier du Phare"],["12h41","arrivée"]];
+  return `
+  <details class="cuts">
+    <summary>Barrières horaires du swimrun</summary>
+    <p class="hint">Le règlement officiel 2026 dit seulement que le tableau des barrières « sera communiqué aux concurrents sur le site internet et au Stand Info », et que les dépasser vaut disqualification. Il est remis dans le carnet de route au retrait des dossards. Les heures ci-dessous sont calculées avec la règle confirmée par l'organisateur : <b>7 km/h en course</b> et <b>3 min au 100 m</b> en nage, départ 08h45, hors transitions.</p>
+    <div class="cutkeys">${key.map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join('')}</div>
+    <table class="cuttab"><thead><tr><th>Section</th><th>Lieu</th><th>Cumul</th><th>Limite</th></tr></thead><tbody>
+    ${SWIM_CUTS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${(r[2]/1000).toFixed(2).replace('.',',')} km</td><td><b>${r[3]}</b></td></tr>`).join('')}
+    </tbody></table>
+    <p class="hint">Repère d'entraînement : 8 min/km et 2 min 50 au 100 m, arrivée vers 12h20, soit 21 minutes d'avance pour les transitions et le terrain.</p>
+  </details>`;
+}
 function renderEvents(){
   const list = state.events.slice().sort((a,b)=> a.date < b.date ? -1 : 1);
   document.getElementById('events').innerHTML = `
   <div class="card"><h3>Mes épreuves</h3>
-    ${list.map(e=>`<div class="ev"><div><b>${e.name}</b><small>${e.detail}</small><small>${fr(e.date)} · dans ${daysTo(e.date)} jours</small></div>
+    ${list.map(e=>`<div class="ev"><div><b>${e.name}</b><small>${e.detail}</small><small>${fr(e.date)} · dans ${daysTo(e.date)} jours</small>${TRACKS[e.id]?`<small><a href="${TRACKS[e.id]}" target="_blank" rel="noopener">Tracé GPX</a></small>`:''}</div>
       <input type="date" value="${e.date}" data-ev="${e.id}"></div>`).join('')}
+    ${list.some(e=>e.id==='swimrun') ? swimCutsHTML() : ''}
     <p class="hint">Les dates des Cols Connectés 2027 ne sont pas encore publiées : j'ai repris celles de 2026, à corriger ici dès l'annonce. Paris-Nice Challenge, l'Ardéchoise et le Swimrun sont déjà sur leurs dates 2027.</p>
   </div>`;
   document.querySelectorAll('[data-ev]').forEach(inp => inp.onchange = e => {
@@ -652,13 +846,31 @@ function renderEvents(){
 document.getElementById('w-save').onclick = () => {
   const v = parseFloat(document.getElementById('w-input').value.replace(',','.'));
   if(!v || v < 50 || v > 200) return;
-  const today = iso(new Date());
-  state.weights = state.weights.filter(w => w.d !== today);
-  state.weights.push({d: today, w: Math.round(v*10)/10});
+  const dEl = document.getElementById('w-date');
+  const day = (dEl && dEl.value) ? dEl.value : iso(new Date());
+  state.weights = state.weights.filter(w => w.d !== day);
+  state.weights.push({d: day, w: Math.round(v*10)/10});
   save();
   document.getElementById('w-input').value = '';
   renderWeights();
 };
+(function initWeightDate(){
+  const dEl = document.getElementById('w-date');
+  if(dEl) dEl.value = iso(new Date());
+  const rEl = document.getElementById('restore');
+  let bak = null;
+  try{ bak = localStorage.getItem(STORE_BAK); }catch(e){}
+  if(rEl && bak){ rEl.style.display = ''; }
+  if(rEl) rEl.onclick = () => {
+    if(!bak) return;
+    try{
+      state = normalize(JSON.parse(bak));
+      localStorage.setItem(STORE, JSON.stringify(state));
+      renderAll();
+      rEl.style.display = 'none';
+    }catch(e){}
+  };
+})();
 document.getElementById('exp').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
