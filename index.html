@@ -137,6 +137,29 @@
   .delta.down{color:var(--green)}
   canvas{width:100%;height:auto;margin-top:12px;background:#f8fafd;border-radius:14px;border:1px solid var(--line)}
 
+  /* ---------- bilan de semaine ---------- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:#f7faff;border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+  .stat .v{font-size:23px;font-weight:800;letter-spacing:-.6px;color:#0d1728;line-height:1.1}
+  .stat .v small{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0}
+  .stat .l{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-top:5px;font-weight:750}
+  .stat.good .v{color:var(--green)}
+  .stat.warn .v{color:var(--amber)}
+  .stat.bad .v{color:var(--red)}
+  .bar{height:6px;background:#e4ebf6;border-radius:99px;margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .stat.wide{grid-column:1 / -1}
+  .bigstat{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+  .bigstat b{font-size:34px;font-weight:800;letter-spacing:-1.4px;color:#0d1728;line-height:1}
+  .bigstat span{font-size:12px;color:var(--muted);font-weight:650}
+  .stack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e4ebf6;margin-top:14px}
+  .stack i{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px}
+  .legend span{font-size:11.5px;color:#3c4a60;display:flex;align-items:center;gap:6px}
+  .legend em{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .whyrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .whyrow span{font-size:11.5px;font-weight:650;background:var(--amber-soft);border:1px solid #f0d3a8;color:var(--amber);border-radius:999px;padding:5px 10px}
+
   /* ---------- repas ---------- */
   .meal{margin-top:14px;padding-top:14px;border-top:1px solid #eef2f8}
   .meal:first-of-type{border-top:none;padding-top:0;margin-top:6px}
@@ -365,6 +388,7 @@ const STORE = 'prepa2027.v1';
 const STORE_BAK = 'prepa2027.v1.bak';
 let state = load();
 let viewDate = null;   /* jour affiché dans l'onglet Aujourd'hui, null = aujourd'hui */
+let weekOffset = 0;     /* 0 = semaine en cours, -1 = précédente, +1 = suivante */
 function load(){
   try{ const raw = localStorage.getItem(STORE); if(raw) return normalize(JSON.parse(raw)); }catch(e){}
   return normalize({});
@@ -679,9 +703,10 @@ function foodTip(s){
   return 'Journée classique : assiette méditerranéenne, une source de protéines de la taille de la paume, légumes à volonté, huile d\'olive.';
 }
 
-function motifReport(){
+function motifReport(keys){
   const counts = {};
-  Object.keys(state.reasons).forEach(k => {
+  const scope = keys || Object.keys(state.reasons);
+  scope.forEach(k => {
     const r = state.reasons[k];
     if(r) counts[r] = (counts[r]||0) + 1;
   });
@@ -703,56 +728,169 @@ function motifReport(){
     + '<p class="hint" style="color:#c9d6e4">' + (advice[top]||'') + '</p>';
 }
 
-function renderWeek(){
+function weekStartDate(off){
   const now = new Date();
-  const monday = new Date(now); const shift = (now.getDay()+6)%7; monday.setDate(now.getDate()-shift);
-  let html = '<div class="card"><h3>Cette semaine</h3>';
-  let done = 0, total = 0;
-  for(let i=0;i<7;i++){
-    const d = new Date(monday); d.setDate(monday.getDate()+i);
-    const key = iso(d);
-    const s = sessionFor(key);
+  const m = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  m.setDate(m.getDate() - ((m.getDay()+6)%7) + 7*(off||0));
+  return m;
+}
+
+function weekStats(keys){
+  let done = 0, total = 0, alc = 0, weigh = null;
+  const meals = {yes:0, part:0, no:0}, motifs = {};
+  keys.forEach(k => {
+    const s = sessionFor(k);
     if(!s.rest) total++;
-    if(doneFor(key)) done++;
-    const miss = (!doneFor(key) && !s.rest && key <= iso(new Date()));
-    const reason = state.reasons[key];
-    html += `<div class="day ${state.done[key]?'done':''} ${key===iso(new Date())?'today':''}">
-      <div class="n">${fmtShort(key)}</div>
-      <div class="t">${s.t}${s.ev?'<span class="tag race">épreuve</span>':''}<small>${s.d}</small>
-        ${miss ? `<select class="sel" data-r="${key}">
-          <option value="">motif ?</option>
-          ${MOTIFS.map(m=>`<option value="${m.id}" ${reason===m.id?'selected':''}>${m.label}</option>`).join('')}
-        </select>` : ''}
+    if(doneFor(k)) done++;
+    const f = state.food[k] || {};
+    Object.values(f.meals || {}).forEach(v => {
+      const st = (v === true ? 'yes' : v);
+      if(meals[st] !== undefined) meals[st]++;
+    });
+    alc += Number(f.alc) || 0;
+    if(state.reasons[k]) motifs[state.reasons[k]] = (motifs[state.reasons[k]]||0)+1;
+    const w = state.weights.find(x => x.d === k);
+    if(w) weigh = w;
+  });
+  return {done, total, alc, weigh, meals, motifs};
+}
+
+function parseMinutes(txt){
+  if(!txt) return 0;
+  const h = txt.match(/(\d+)\s*h(?:\s*(\d+))?/);
+  if(h) return Number(h[1])*60 + Number(h[2]||0);
+  const mn = txt.match(/(\d+)\s*min/);
+  return mn ? Number(mn[1]) : 0;
+}
+
+function discOf(t){
+  if(/natation|nage/i.test(t)) return 'nage';
+  if(/course/i.test(t)) return 'course';
+  if(/marche/i.test(t)) return 'marche';
+  if(/vélo|velo|trajet|ascension|col|home/i.test(t)) return 'velo';
+  return 'autre';
+}
+
+function fmtDur(mins){
+  const m = Math.round(mins);
+  if(!m) return '0';
+  const h = Math.floor(m/60), r = m%60;
+  if(!h) return r + ' min';
+  return h + ' h' + (r ? ' ' + String(r).padStart(2,'0') : '');
+}
+
+function weekLoad(keys){
+  const out = {velo:0, nage:0, course:0, marche:0, autre:0, seances:0, plan:0};
+  keys.forEach(k => {
+    const s = sessionFor(k);
+    if(s.rest || /^Sans séance/.test(s.t)) return;
+    out.plan++;
+    if(!doneFor(k)) return;
+    out.seances++;
+    let label = s.t, duree = s.d;
+    if(s.o){
+      const i = multiFor(k).findIndex(Boolean);
+      if(i >= 0){ label = s.o[i]; duree = s.o[i]; }
+    }
+    const d = discOf(label);
+    const mins = parseMinutes(duree);
+    out[d] += mins || 60;
+  });
+  return out;
+}
+
+function renderWeek(){
+  const monday = weekStartDate(weekOffset);
+  const todayIso = iso(new Date());
+  const keys = [];
+  for(let i=0;i<7;i++){ const d = new Date(monday); d.setDate(monday.getDate()+i); keys.push(iso(d)); }
+  const started = keys[0] <= todayIso;
+  const label = fr(keys[0]).replace(/ \d{4}$/, '');
+  const phase = sessionFor(keys[3]).phase;
+
+  let html = `<div class="daynav">
+    ${weekOffset===0?'':'<button class="back" data-wk="0">Cette semaine</button>'}
+    <button data-wk="-1" aria-label="Semaine précédente">‹</button>
+    <div class="lbl"><b>Semaine du ${label}</b><span>${phase}${weekOffset===0?' · en cours':''}</span></div>
+    <button data-wk="1" aria-label="Semaine suivante">›</button>
+  </div>`;
+
+  const st = weekStats(keys);
+  const ld = weekLoad(keys);
+  const weekWeighs = state.weights.filter(w => w.d <= keys[6]).sort((a,b)=> a.d<b.d?-1:1);
+
+  if(!started){
+    html += `<div class="card"><h3>Bilan</h3>
+      <p class="hint" style="margin-top:4px">Semaine à venir : le bilan se remplira au fil des jours.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">${ld.plan}<small> séance${ld.plan>1?'s':''}</small></div><div class="l">Au programme</div></div>
+        <div class="stat"><div class="v">${fmtDur((sessionFor(keys[5]).d.match(/(\d+)\s*h/)||[0,3])[1]*60)}</div><div class="l">Sortie longue prévue</div></div>
       </div>
-      ${s.rest ? '' : (s.o ? `<div class="wopts">${s.o.map((l,i)=>`<label class="wc"><input type="checkbox" data-k="${key}" data-oi="${i}" ${multiFor(key)[i]?'checked':''}> ${l}</label>`).join('')}</div>`
-        : `<input type="checkbox" data-k="${key}" ${state.done[key]?'checked':''}>`)}
+    </div>`;
+  } else {
+    const misses = Object.values(st.motifs).reduce((a,b)=>a+b,0);
+    const mealTotal = st.meals.yes + st.meals.part + st.meals.no;
+    const pct = ld.plan ? Math.round(ld.seances*100/ld.plan) : 0;
+    const totalMin = ld.velo + ld.nage + ld.course + ld.marche + ld.autre;
+    const parts = [
+      ['velo','#2f6fed','Vélo'],
+      ['nage','#0e9aa7','Natation'],
+      ['course','#c2410c','Course'],
+      ['marche','#8b95a8','Marche'],
+      ['autre','#c9d3e2','Autre']
+    ].filter(p => ld[p[0]] > 0);
+    const stack = parts.map(p => {
+      const w = totalMin ? Math.max(3, Math.round(ld[p[0]]*100/totalMin)) : 0;
+      return `<i style="width:${w}%;background:${p[1]}"></i>`;
+    }).join('');
+    const legend = parts.map(p => `<span><em style="background:${p[1]}"></em>${p[2]} ${fmtDur(ld[p[0]])}</span>`).join('');
+    const good = pct >= 80 ? 'good' : (pct >= 40 ? '' : 'warn');
+    const mealGood = mealTotal ? (st.meals.yes >= mealTotal*0.6 ? 'good' : (st.meals.yes >= mealTotal*0.3 ? 'warn' : 'bad')) : '';
+    const prevW = weekWeighs.length > 1 ? weekWeighs[weekWeighs.length-2].w : null;
+    const delta = st.weigh && prevW ? (st.weigh.w - prevW) : null;
+
+    html += `<div class="card"><h3>Bilan</h3>
+      <div class="bigstat"><b>${fmtDur(totalMin)}</b><span>d'entraînement réalisé</span></div>
+      ${totalMin ? `<div class="stack">${stack}</div><div class="legend">${legend}</div>` : '<p class="hint" style="margin-top:8px">Aucune séance cochée pour cette semaine.</p>'}
+      <div class="stats">
+        <div class="stat ${good}">
+          <div class="v">${ld.seances}<small>/${ld.plan}</small></div>
+          <div class="l">Séances faites</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+        </div>
+        <div class="stat ${misses ? (misses>2 ? 'bad' : 'warn') : 'good'}">
+          <div class="v">${misses || 0}</div>
+          <div class="l">Séance${misses>1?'s':''} manquée${misses>1?'s':''}</div>
+        </div>
+        ${mealTotal ? `<div class="stat ${mealGood}">
+          <div class="v">${st.meals.yes}<small>/${mealTotal}</small></div>
+          <div class="l">Repas respectés</div>
+          <div class="bar"><i style="width:${Math.round(st.meals.yes*100/mealTotal)}%"></i></div>
+        </div>
+        <div class="stat ${st.alc === 0 ? 'good' : (st.alc <= 4 ? 'warn' : 'bad')}">
+          <div class="v">${st.alc}<small> verre${st.alc>1?'s':''}</small></div>
+          <div class="l">Alcool sur la semaine</div>
+        </div>` : ''}
+        ${st.weigh ? `<div class="stat wide ${delta === null ? '' : (delta < 0 ? 'good' : (delta > 0 ? 'bad' : ''))}">
+          <div class="v">${st.weigh.w}<small> kg</small>${delta !== null ? ` <small style="color:${delta<0?'#15803d':(delta>0?'#b91c1c':'#66748b')}">${delta>0?'+':''}${delta.toFixed(1)} kg</small>` : ''}</div>
+          <div class="l">Pesée du dimanche · reste ${(st.weigh.w-93).toFixed(1)} kg pour 93</div>
+        </div>` : ''}
+      </div>
+      ${misses ? `<div class="whyrow">${Object.entries(st.motifs).map(([id,n])=>{const m=MOTIFS.find(x=>x.id===id); return `<span>${(m?m.label:id)} · ${n}</span>`;}).join('')}</div>` : ''}
+      <p class="hint">${ld.seances>=ld.plan && ld.plan ? 'Semaine complète. C\'est rare, et c\'est exactement ce qui fait la différence en juin.' : (ld.seances===0 ? 'Rien de coché cette semaine.' : 'Il reste ' + (ld.plan-ld.seances) + ' séance' + ((ld.plan-ld.seances)>1?'s':'') + ' à faire ou à motiver.')}</p>
+      <h3 style="margin-top:18px">Courbe de poids</h3>
+      <canvas id="w-chart" width="620" height="150"></canvas>
+      ${weekWeighs.length ? '' : '<p class="hint" style="margin-top:4px">Aucune pesée enregistrée pour l\'instant. Saisissez un poids dans l\'onglet Poids ou le dimanche, la courbe se dessine aussitôt.</p>'}
     </div>`;
   }
-  html += `<p class="hint">${done} séance${done>1?'s':''} cochée${done>1?'s':''} sur ${total} prévues.</p>`;
-  html += motifReport();
-  html += '</div>';
 
-  html += '<div class="card"><h3>Deux semaines à venir</h3>';
-  for(let i=7;i<21;i++){
-    const d = new Date(monday); d.setDate(monday.getDate()+i);
-    const key = iso(d); const s = sessionFor(key);
-    html += `<div class="day"><div class="n">${fmtShort(key)}</div><div class="t">${s.t}<small>${s.d}</small></div></div>`;
-  }
-  html += '</div>';
   document.getElementById('week').innerHTML = html;
-  document.querySelectorAll('#week input[type=checkbox]').forEach(c => c.onchange = e => {
-    const k = e.target.dataset.k, oi = e.target.dataset.oi;
-    if(oi !== undefined){
-      const arr = state.multi[k] || (state.multi[k] = []);
-      arr[Number(oi)] = e.target.checked;
-      if(arr.some(Boolean)) delete state.reasons[k];
-    } else if(e.target.checked){ state.done[k] = true; delete state.reasons[k]; } else delete state.done[k];
-    save(); renderWeek(); renderToday();
-  });
-  document.querySelectorAll('#week select[data-r]').forEach(sel => sel.onchange = e => {
-    const k = e.target.dataset.r, v = e.target.value;
-    if(v) state.reasons[k] = v; else delete state.reasons[k];
-    save(); renderToday();
+  if(document.getElementById('w-chart')) drawWeekChart(weekWeighs, keys);
+  document.querySelectorAll('#week [data-wk]').forEach(b => b.onclick = () => {
+    const v = Number(b.dataset.wk);
+    weekOffset = (v === 0) ? 0 : weekOffset + v;
+    renderWeek();
+    window.scrollTo({top:0});
   });
 }
 
@@ -778,6 +916,73 @@ function renderWeights(){
 
   drawChart(list);
 }
+function drawWeekChart(list, keys){
+  const c = document.getElementById('w-chart');
+  if(!c) return;
+  const ctx = c.getContext && c.getContext('2d');
+  if(!ctx) return;
+  const W = c.width, H = c.height, padL = 38, padR = 14, padT = 16, padB = 22;
+  ctx.clearRect(0,0,W,H);
+  const target = 93;
+  const pts = list.slice(-14);
+  if(!pts.length){
+    const min0 = target - 4, max0 = target + 6;
+    const Y0 = w => H - padB - (w-min0)*(H-padT-padB)/(max0-min0);
+    ctx.strokeStyle = '#e6ecf6'; ctx.lineWidth = 1;
+    for(let i=0;i<=3;i++){
+      const w = min0 + (max0-min0)*i/3, y = Y0(w);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W-padR, y); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(w.toFixed(0), padL-6, y+3);
+    }
+    ctx.strokeStyle = '#15803d'; ctx.setLineDash([6,6]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, Y0(target)); ctx.lineTo(W-padR, Y0(target)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#15803d'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('objectif 93', padL+4, Y0(target)-5);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('en attente de la première pesée', W/2, H/2);
+    return;
+  }
+  const inWeek = k => keys.indexOf(k) !== -1;
+  let min = Math.min(target, ...pts.map(p=>p.w)) - 2;
+  let max = Math.max(...pts.map(p=>p.w)) + 2;
+  if(max - min < 4){ const mid=(max+min)/2; min=mid-2; max=mid+2; }
+  const X = i => padL + (pts.length<=1 ? 0 : i*(W-padL-padR)/(pts.length-1));
+  const Y = w => H - padB - (w-min)*(H-padT-padB)/(max-min);
+  ctx.strokeStyle = '#e6ecf6'; ctx.lineWidth = 1;
+  for(let i=0;i<=3;i++){
+    const w = min + (max-min)*i/3, y = Y(w);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W-padR, y); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(w.toFixed(0), padL-6, y+3);
+  }
+  const ty = Y(target);
+  ctx.strokeStyle = '#15803d'; ctx.setLineDash([6,6]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(W-padR, ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#15803d'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('objectif 93', padL+4, ty-5);
+  if(pts.length > 1){
+    ctx.strokeStyle = '#2f6fed'; ctx.lineWidth = 2.5; ctx.beginPath();
+    pts.forEach((p,i)=>{ const x=X(i), y=Y(p.w); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); });
+    ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  pts.forEach((p,i)=>{
+    const x = X(i), y = Y(p.w);
+    ctx.beginPath(); ctx.arc(x, y, inWeek(p.d) ? 5 : 3, 0, Math.PI*2);
+    ctx.fillStyle = inWeek(p.d) ? '#c2410c' : '#2f6fed'; ctx.fill();
+    if(inWeek(p.d) || i === pts.length-1){
+      ctx.fillStyle = '#0d1728'; ctx.font = 'bold 10px -apple-system,sans-serif';
+      ctx.fillText(p.w.toFixed(1), x, y-9);
+    }
+    const dt = p.d.slice(8,10) + '/' + p.d.slice(5,7);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px -apple-system,sans-serif';
+    if(pts.length <= 8 || i % 2 === 0) ctx.fillText(dt, x, H-7);
+  });
+}
+
 function drawSundayChart(){
   const c = document.getElementById('s-chart');
   if(!c) return;
